@@ -1,0 +1,13 @@
+# 태양계 실시간 지도 (solar.yeobylab.com)
+
+여비랩(YeobyLab)의 무료 태양계 3D 지도 웹 앱입니다. `https://solar.yeobylab.com/`로 배포됩니다.
+
+- **태양계 지도**: NASA JPL 케플러 궤도 계산으로 9개 행성(명왕성 포함)과 21개 위성의 현재 위치를 3D로 표시, 타임머신·타임랩스·기준(태양↔지구)·간격(보기 편한 간격↔실제 거리 비율)·명왕성 토글
+- **지구 시선**: 관측 지점(지구 또는 선택한 행성)에서 바라본 태양·행성 방향을 실제 황도 좌표 그대로 1인칭 하늘로 표시 — 이각·황경·합/충 정렬 안내
+- **내 하늘 · 별자리**: 위치·시간 기준 태양·달·8행성 고도/방위, 별자리 23개 같이 보기
+- **조작**: 드래그 회전·핀치/휠 확대, 자유 이동(이동 모드·우클릭 드래그·Shift+드래그·두 손가락 드래그), 하단 컴팩트 범례, 선택 행성 위성 카드
+- **언어**: 상단 `한글 | EN` 전환 (`localStorage['solar.lang']`)
+- 소스: `/workspace/solar-system-miniapp/index.html` (미니앱)을 웹 배포용으로 복사해 SEO·OG 메타 태그·JSON-LD와 Cloudflare Web Analytics 스니펫을 추가한 단일 `index.html`
+- 배포: GitHub Pages (`yeoby1224/solar-map`, `CNAME` = `solar.yeobylab.com`, Cloudflare DNS only CNAME → `yeoby1224.github.io`)
+- 자산 재생성: `scripts/make_assets.py` (og-image.png · apple-touch-icon.png)
+- 로컬 검증: `LD_LIBRARY_PATH=/workspace/browser-libs/usr/lib/x86_64-linux-gnu:/workspace/browser-libs/lib/x86_64-linux-gnu python3 tests/test_site.py`
