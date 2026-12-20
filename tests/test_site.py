@@ -151,6 +151,18 @@ def main():
         check("모바일: 콘솔·페이지 에러 0", not errs, errs[:3])
         check("모바일: 실패 요청 0", not fails, fails[:3])
         check("모바일: 비컨 외 외부 요청 0", not exts, exts[:3])
+        slim0 = page.evaluate('''() => {
+            const vh = innerHeight, st = document.querySelector('#stage').getBoundingClientRect();
+            const side = document.querySelector('.side').getBoundingClientRect();
+            const tr = document.querySelector('.timerow').getBoundingClientRect();
+            const cs = ['#playBtn', '#speedSel', '#nowBtn', '#dtInput'].map(s => document.querySelector(s).getBoundingClientRect());
+            return { stageRatio: st.height / vh, sideH: side.height, timerH: tr.height,
+                     oneRow: cs.every(c => Math.abs(c.top - cs[0].top) <= 1 && c.height >= 43.5) };
+        }''')
+        check("모바일 슬림: 캔버스 ≥ 75% · 하단 도크 ≤ 155px · 시간 바 한 줄 ≤ 48px",
+              slim0["stageRatio"] >= 0.75 and slim0["sideH"] <= 155 and slim0["timerH"] <= 48 and slim0["oneRow"], slim0)
+        check("모바일: 1분/초 짧은 간격 옵션 포함",
+              [o.strip() for o in page.locator("#speedSel option").all_text_contents()] == ["×1 실시간", "1분/초", "1시간/초", "1일/초", "1주/초", "1달/초", "1년/초"])
 
         # ---- 위성 표시(기본 전체 지도) ----
         ms0 = s0["moonSystems"]
@@ -219,6 +231,21 @@ def main():
         page.wait_for_timeout(700)
         page.click('#modeTabs button[data-mode="sky"]')
         page.wait_for_timeout(1000)
+        # 모바일: 내 하늘 패널은 컴팩트 칩으로 접혀 시작 → 탭해 펼친다(슬림 UI)
+        sky_col = page.evaluate('''() => {
+            const vh = innerHeight, st = document.querySelector('#stage').getBoundingClientRect();
+            const vw = innerWidth; let tot = 0, sky = 0;
+            for (let y = 6; y < vh; y += 12) for (let x = 6; x < vw; x += 12) {
+                tot++; const el = document.elementFromPoint(x, y); if (el && el.id === 'sky') sky++;
+            }
+            const side = document.querySelector('.side').getBoundingClientRect();
+            return { collapsed: document.querySelector('#mySkyPanel').classList.contains('collapsed'),
+                     stageRatio: st.height / vh, sideH: side.height, skyRatio: sky / tot };
+        }''')
+        check("내 하늘(접힘) 슬림: 칩으로 접힘 · 캔버스 ≥ 80% · 도크 ≤ 110px · 가림 없는 하늘 ≥ 75%",
+              sky_col["collapsed"] and sky_col["stageRatio"] >= 0.80 and sky_col["sideH"] <= 110 and sky_col["skyRatio"] >= 0.75, sky_col)
+        page.click("#msToggle")
+        page.wait_for_timeout(500)
         page.select_option("#msBody .ms-city", "seoul")
         set_date(page, "2026-12-19T21:00")
         page.wait_for_timeout(600)

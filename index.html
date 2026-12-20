@@ -79,17 +79,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:var(--bg)}
 
 /* ---------- header ---------- */
-header.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:linear-gradient(180deg,#070d1c,#050a15);border-bottom:1px solid var(--line);z-index:40}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:8px;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:linear-gradient(180deg,#070d1c,#050a15);border-bottom:1px solid var(--line);z-index:40}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brandmark{position:relative;width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c9,#ffc65c 45%,#e7811d 100%);box-shadow:0 0 14px rgba(255,190,80,.55)}
 .brandmark::after{content:"";position:absolute;left:-7px;top:10px;width:42px;height:14px;border:1.6px solid rgba(143,211,255,.8);border-radius:50%;transform:rotate(-18deg)}
 .brand h1{margin:0;font-family:var(--disp);font-weight:400;font-size:19px;line-height:1.1;letter-spacing:.01em;white-space:nowrap}
 .brand .sub{margin:2px 0 0;font-size:10.5px;color:var(--muted);white-space:nowrap}
 .clockbox{text-align:right;flex:0 0 auto;min-width:0}
-#clock{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:-.03em;white-space:nowrap;color:var(--ink)}
-.clockmeta{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:3px}
+#clock{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:-.03em;white-space:nowrap;color:var(--ink)}
+.clockmeta{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:1px}
 .kst{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
-.badge{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.badge{display:inline-block;font-size:10px;font-weight:700;line-height:1.35;padding:1px 6px;border-radius:999px;white-space:nowrap}
 .badge.live{background:rgba(111,227,168,.15);color:#8df2c0}
 .badge.playing{background:rgba(143,211,255,.16);color:#b5e2ff}
 .badge.paused{background:rgba(255,198,92,.16);color:#ffd27e}
@@ -103,8 +103,15 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 #stage{position:relative;min-height:0;min-width:0;overflow:hidden;background:#03060e}
 #sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #sky.dragging{cursor:grabbing}
-.hud{position:absolute;top:8px;left:8px;z-index:8;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 62px);pointer-events:none}
-.hud > *{pointer-events:auto}
+/* 상단 HUD: 한 줄 슬림 레일(가로 스와이프) — 세로 공간을 차지하지 않게 */
+.hud{position:absolute;top:6px;left:6px;z-index:8;display:flex;flex-wrap:nowrap;gap:4px;max-width:calc(100% - 56px);overflow-x:auto;scrollbar-width:none;pointer-events:auto;-webkit-overflow-scrolling:touch}
+.hud::-webkit-scrollbar{display:none}
+.dock-rail::-webkit-scrollbar{display:none}
+.hud > *{pointer-events:auto;flex:0 0 auto}
+/* 스와이프 레일 양끝 페이드(더 스크롤할 내용이 있을 때만) */
+.hud.fade-r,.dock-rail.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 14px),transparent 100%)}
+.hud.fade-l,.dock-rail.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 100%)}
+.hud.fade-l.fade-r,.dock-rail.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
 .seg{display:flex;padding:2px;gap:2px;border-radius:13px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .seg button{height:44px;padding:0 9px;border-radius:10px;font-size:11.5px;font-weight:600;color:var(--ink2);white-space:nowrap;transition:background .15s,color .15s}
 .seg button.on{background:linear-gradient(180deg,#ffe09c,#f2ae45);color:var(--gold-ink);font-weight:800;box-shadow:0 2px 10px rgba(255,180,70,.35)}
@@ -130,13 +137,13 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- side: sheet + dock ---------- */
-.side{position:relative;background:linear-gradient(180deg,#060b18,#04070f);border-top:1px solid var(--line);padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;min-width:0;z-index:35;overflow-anchor:none}
-.sheet{position:absolute;left:8px;right:8px;bottom:calc(100% + 8px);z-index:36;display:flex;flex-direction:column;max-height:min(60dvh,540px);background:rgba(8,14,28,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:18px;box-shadow:0 18px 50px -12px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.4);overflow:hidden}
+.side{position:relative;background:linear-gradient(180deg,#060b18,#04070f);border-top:1px solid var(--line);padding:2px 8px calc(4px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;min-width:0;z-index:35;overflow-anchor:none}
+.sheet{position:absolute;left:8px;right:8px;bottom:calc(100% + 4px);z-index:36;display:flex;flex-direction:column;max-height:min(40dvh,340px);background:rgba(8,14,28,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line2);border-radius:18px;box-shadow:0 18px 50px -12px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.4);overflow:hidden}
 .sheet[hidden]{display:none}
-.sheet-head{display:flex;align-items:center;gap:6px;padding:8px 6px 8px 14px;min-height:58px;flex:0 0 auto}
+.sheet-head{display:flex;align-items:center;gap:6px;padding:2px 4px 2px 12px;min-height:46px;flex:0 0 auto}
 .pdot{width:14px;height:14px;border-radius:50%;flex:0 0 14px;background:#fff}
 .pnames{flex:1;min-width:0;margin-right:2px}
-.pnames b{font-family:var(--disp);font-size:20px;font-weight:400;line-height:1.1;display:block}
+.pnames b{font-family:var(--disp);font-size:18px;font-weight:400;line-height:1.1;display:block}
 .pnames small{display:block;font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;font-family:var(--mono);letter-spacing:-.03em}
 .iconbtn{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;font-size:15px;color:var(--ink2);background:rgba(255,255,255,.05);border:1px solid var(--line)}
 .iconbtn:active{background:rgba(255,255,255,.13)}
@@ -164,19 +171,21 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .moonlist li.nomoon{display:block;padding:12px 4px;color:var(--muted);border-bottom:0}
 .note{margin:0;font-size:10px;color:var(--muted);line-height:1.5}
 
-.dock{display:flex;flex-direction:column;gap:7px;min-width:0}
-.viewrow{display:flex;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none}
-.viewrow::-webkit-scrollbar{display:none}
-.vbtn{flex:1 0 auto;height:44px;padding:0 8px;border-radius:12px;background:rgba(14,23,44,.85);border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--ink2);white-space:nowrap;transition:background .15s,color .15s}
+.dock{display:flex;flex-direction:column;gap:3px;min-width:0}
+/* 모드 탭 + 빠른 시점: 모바일에서는 한 줄 슬림 레일(가로 스와이프)로 합쳐 세로 높이를 줄인다 */
+.dock-rail{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-right:14px}
+.dock-rail::-webkit-scrollbar{display:none}
+.viewrow{display:flex;gap:4px;min-width:0;flex:0 0 auto}
+.vbtn{flex:0 0 auto;height:44px;padding:0 7px;border-radius:11px;background:rgba(14,23,44,.85);border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--ink2);white-space:nowrap;transition:background .15s,color .15s}
 .vbtn.on{background:rgba(255,198,92,.16);border-color:rgba(255,198,92,.6);color:var(--gold);font-weight:800}
 .vbtn:active{transform:scale(.97)}
 /* 모드 탭 (태양계 지도 ↔ 내 하늘·별자리) — 내 하늘은 지구 카드에서 분리된 별도 메뉴 */
-.modebar{display:flex;gap:3px;padding:3px;border-radius:14px;background:rgba(10,17,34,.9);border:1px solid var(--line);min-width:0}
-.modebar button{flex:1 1 0;min-width:0;height:44px;padding:0 6px;border-radius:11px;font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap;transition:background .15s,color .15s}
-.modebar button.on{background:linear-gradient(180deg,#ffe09c,#f2ae45);color:var(--gold-ink);font-weight:800;box-shadow:0 2px 10px rgba(255,180,70,.3)}
+.modebar{display:flex;gap:3px;flex:0 0 auto;min-width:0}
+.modebar button{flex:0 0 auto;min-width:0;height:44px;padding:0 11px;border-radius:12px;background:rgba(14,23,44,.85);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap;transition:background .15s,color .15s}
+.modebar button.on{background:linear-gradient(180deg,#ffe09c,#f2ae45);color:var(--gold-ink);font-weight:800;border-color:transparent;box-shadow:0 2px 10px rgba(255,180,70,.3)}
 .modebar button:active{transform:scale(.98)}
 /* 하단 컴팩트 범례 (지도 위 글자 라벨 대신) — 탭하면 해당 행성 선택 */
-.legend{display:flex;align-items:center;gap:0;min-width:0;height:44px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 1px}
+.legend{display:flex;align-items:center;gap:0;min-width:0;height:44px;overflow-x:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:12px;padding:0 2px;background:rgba(8,14,28,.55)}
 .legend::-webkit-scrollbar{display:none}
 .lg-cap{display:none;flex:0 0 auto;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.04em;margin:0 6px 0 4px}
 .lg-item{flex:0 0 auto;height:44px;display:inline-flex;align-items:center;gap:2px;padding:0 3px;font-size:10px;font-weight:600;color:var(--ink2);white-space:nowrap;letter-spacing:-.04em;transition:color .15s}
@@ -186,13 +195,14 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .lg-item.on{color:var(--gold);font-weight:800}
 .lg-item:disabled{opacity:.3}
 .lg-item:active{transform:scale(.94)}
-.timerow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.tbtn{height:44px;border-radius:12px;background:rgba(14,23,44,.9);border:1px solid var(--line2);font-weight:700;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 12px;white-space:nowrap}
+/* 시간·재생 슬림 바: 한 줄(▶ · 간격 · 실시간 · 날짜) — 44~48px 높이 */
+.timerow{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;min-width:0}
+.tbtn{flex:0 0 auto;height:44px;border-radius:12px;background:rgba(14,23,44,.9);border:1px solid var(--line2);font-weight:700;font-size:12px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;white-space:nowrap}
 .tbtn:active{transform:scale(.97)}
-#playBtn{width:44px;padding:0;font-size:15px;letter-spacing:-.05em}
-#speedSel{height:44px;border-radius:12px;background:rgba(14,23,44,.9);border:1px solid var(--line2);padding:0 8px;font-size:12.5px;font-weight:600;color:var(--ink);color-scheme:dark}
-#dtInput{flex:1 1 150px;min-width:0;height:44px;border-radius:12px;background:rgba(14,23,44,.9);border:1px solid var(--line2);padding:0 10px;font-size:12.5px;font-family:var(--mono);color:var(--ink);color-scheme:dark;letter-spacing:-.03em}
-#nowBtn{background:linear-gradient(180deg,#ffe09c,#f2ae45);color:var(--gold-ink);border:0;font-weight:800;font-size:12.5px}
+#playBtn{flex:0 0 44px;width:44px;padding:0;font-size:15px;letter-spacing:-.05em}
+#speedSel{flex:0 0 auto;height:44px;max-width:104px;border-radius:12px;background:rgba(14,23,44,.9);border:1px solid var(--line2);padding:0 2px 0 8px;font-size:11.5px;font-weight:700;color:var(--ink);color-scheme:dark}
+#dtInput{flex:1 1 80px;min-width:0;height:44px;border-radius:12px;background:rgba(14,23,44,.9);border:1px solid var(--line2);padding:0 6px;font-size:11px;font-family:var(--mono);color:var(--ink);color-scheme:dark;letter-spacing:-.03em}
+#nowBtn{flex:0 0 auto;background:linear-gradient(180deg,#ffe09c,#f2ae45);color:var(--gold-ink);border:0;font-weight:800;font-size:11.5px;padding:0 9px}
 #nowBtn:active{filter:brightness(.95)}
 
 /* ---------- my sky (내 하늘) ---------- */
@@ -232,7 +242,15 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .ms-list .msm{font-family:var(--mono);font-size:10.5px;color:var(--ink2);white-space:nowrap;text-align:right;letter-spacing:-.02em}
 .ms-list li.dim{opacity:.68}
 .ms-empty{margin:0;padding:8px 4px;font-size:11px;color:var(--muted)}
-.mysky.sheet,.sight.sheet{max-height:min(38dvh,460px)}
+.mysky.sheet,.sight.sheet{max-height:min(27dvh,236px)}
+/* 모바일: 접힌 내 하늘·시선 패널은 상단 HUD 옆의 컴팩트 칩으로 — 하늘을 가리지 않게(탭하면 시트로 펼침) */
+@media (max-width:899px){
+  .mysky.sheet.collapsed,.sight.sheet.collapsed{position:fixed;top:calc(46px + env(safe-area-inset-top));left:84px;right:56px;bottom:auto;max-height:none;background:rgba(8,14,28,.82);border-radius:14px;box-shadow:0 8px 22px -12px rgba(0,0,0,.8)}
+  .mysky.sheet.collapsed .sheet-head,.sight.sheet.collapsed .sheet-head{min-height:44px;padding:0 2px 0 10px}
+  .mysky.sheet.collapsed .pnames b,.sight.sheet.collapsed .pnames b{font-size:14px}
+  .mysky.sheet.collapsed .pnames small,.sight.sheet.collapsed .pnames small{font-size:9.5px;margin-top:0}
+  .mysky.sheet.collapsed .pdot,.sight.sheet.collapsed .pdot{width:10px;height:10px;flex-basis:10px}
+}
 .mysky .pnames b,.sight .pnames b{font-size:18px}
 .sheetsight{align-self:flex-start;color:var(--gold);border-color:rgba(255,198,92,.55);background:rgba(40,28,10,.72)}
 .sight .ms-loc b{font-size:13px}
@@ -252,11 +270,24 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
   .sheet{position:static;left:auto;right:auto;bottom:auto;max-height:calc(100dvh - 312px);overflow:hidden;box-shadow:0 14px 34px -18px rgba(0,0,0,.8)}
   .sheet-body{overflow-y:auto;overscroll-behavior:contain}
   #moonCanvas{height:196px}
-  .vbtn{height:44px;font-size:12.5px}
+  .dock-rail{flex-direction:column;align-items:stretch;gap:7px;overflow:visible;padding-right:0}
+  .viewrow{gap:5px;overflow-x:auto;flex:0 1 auto}
+  .vbtn{flex:1 0 auto;height:44px;padding:0 8px;border-radius:12px;font-size:12.5px}
+  .modebar{gap:3px;padding:3px;border-radius:14px;background:rgba(10,17,34,.9);border:1px solid var(--line)}
+  .modebar button{flex:1 1 0;height:44px;padding:0 6px;border-radius:11px;font-size:12.5px;background:none;border:0}
+  .modebar button.on{background:linear-gradient(180deg,#ffe09c,#f2ae45);border:0}
+  .timerow{flex-wrap:wrap;gap:6px}
+  .tbtn{padding:0 12px;font-size:14px}
+  #speedSel{max-width:none;padding:0 8px;font-size:12.5px}
+  #nowBtn{padding:0 12px;font-size:12.5px}
+  #dtInput{flex:1 1 150px;padding:0 10px;font-size:12.5px}
+  .sheet-head{padding:8px 6px 8px 14px;min-height:58px}
+  .pnames b{font-size:20px}
   .lg-cap{display:inline}
-  .legend{flex-wrap:wrap;overflow:visible;height:auto;min-height:44px;padding:0}
+  .legend{flex-wrap:wrap;overflow:visible;height:auto;min-height:44px;padding:0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent}
   .lg-item{height:40px;font-size:11.5px;padding:0 6px}
-  .hud{top:12px;left:12px;max-width:calc(100% - 78px)}
+  .hud{top:12px;left:12px;max-width:calc(100% - 78px);flex-wrap:wrap;overflow:visible;gap:5px;pointer-events:none;mask-image:none;-webkit-mask-image:none}
+  .hud.fade-l,.hud.fade-r{-webkit-mask-image:none;mask-image:none}
   .zoomctl{top:12px;right:12px}
   .hint{bottom:14px}
   .mysky.sheet{max-height:calc(100dvh - 250px)}
@@ -360,15 +391,17 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
     </section>
 
     <section class="dock" aria-label="조작" data-aria-ko="조작" data-aria-en="Controls">
+      <div class="dock-rail">
       <div class="modebar" id="modeTabs" role="tablist" aria-label="화면 모드" data-aria-ko="화면 모드" data-aria-en="Screen mode">
         <button type="button" role="tab" data-mode="map" class="on" aria-selected="true" data-ko="태양계 지도" data-en="Solar System">태양계 지도</button>
         <button type="button" role="tab" data-mode="sky" aria-selected="false" data-ko="내 하늘 · 별자리" data-en="My Sky · Constellations">내 하늘 · 별자리</button>
       </div>
       <div class="viewrow" id="viewRow" role="group" aria-label="빠른 시점" data-aria-ko="빠른 시점" data-aria-en="Quick views">
         <button type="button" class="vbtn" data-view="iso" data-ko="입체 3D" data-en="3D view">입체 3D</button>
+        <button type="button" class="vbtn" data-view="sight" data-ko="지구 시선" data-en="Earth sight">지구 시선</button>
         <button type="button" class="vbtn" data-view="level" data-ko="수평(같은 선상)" data-en="Edge-on">수평(같은 선상)</button>
         <button type="button" class="vbtn" data-view="top" data-ko="위에서(탑뷰)" data-en="Top-down">위에서(탑뷰)</button>
-        <button type="button" class="vbtn" data-view="sight" data-ko="지구 시선" data-en="Earth sight">지구 시선</button>
+      </div>
       </div>
       <div class="legend" id="legend" role="group" aria-label="범례 · 행성 선택" data-aria-ko="범례 · 행성 선택" data-aria-en="Legend · select a planet">
         <span class="lg-cap" aria-hidden="true" data-ko="범례" data-en="Legend">범례</span>
@@ -378,8 +411,10 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
         <button type="button" id="playBtn" class="tbtn" aria-label="일시정지">⏸︎</button>
         <select id="speedSel" aria-label="재생 배속" data-aria-ko="재생 배속" data-aria-en="Playback speed">
           <option value="1" data-ko="×1 실시간" data-en="×1 live">×1 실시간</option>
+          <option value="60" data-ko="1분/초" data-en="1 min/s">1분/초</option>
           <option value="3600" data-ko="1시간/초" data-en="1 hr/s">1시간/초</option>
           <option value="86400" data-ko="1일/초" data-en="1 day/s">1일/초</option>
+          <option value="604800" data-ko="1주/초" data-en="1 wk/s">1주/초</option>
           <option value="2592000" data-ko="1달/초" data-en="1 mo/s">1달/초</option>
           <option value="31536000" data-ko="1년/초" data-en="1 yr/s">1년/초</option>
         </select>
@@ -1102,7 +1137,8 @@ function buildCamera(frame){
     PROJ_CX = W/2; PROJ_CY = H/2; PROJ_VH = H;
     if(window.innerWidth < 900){
       var mpEl = document.querySelector('#mySkyPanel');
-      if(mpEl && !mpEl.hidden && !mpEl.classList.contains('collapsed')){
+      if(mpEl && !mpEl.hidden){
+        // 접힌 헤더/펼친 패널 모두 상단(top)을 기준으로 돔을 그 위에 배치한다 — 하늘을 가리지 않게
         var sr = stage.getBoundingClientRect(), pr = mpEl.getBoundingClientRect();
         var visH = pr.top - sr.top;
         if(visH > 120){
@@ -1991,7 +2027,7 @@ function drawSightScene(ctx, cam, frame, now){
   // ---- 라벨 (확대 버튼 영역은 피함) ----
   var region = {x0: 3, y0: 3, x1: W - 3, y1: (PROJ_VH || H) - 3, avoid: []};
   var sr = stage.getBoundingClientRect();
-  [stage.querySelector('.zoomctl'), stage.querySelector('.hud')].forEach(function(uel){
+  [stage.querySelector('.zoomctl'), stage.querySelector('.hud'), document.querySelector('#sightPanel')].forEach(function(uel){
     if(!uel) return;
     var ur = uel.getBoundingClientRect();
     if(ur.width > 1 && ur.height > 1) region.avoid.push({x0: ur.left - sr.left, y0: ur.top - sr.top, x1: ur.right - sr.left, y1: ur.bottom - sr.top});
@@ -2207,7 +2243,7 @@ function drawSkyDome(ctx, cam, frame, now){
   // 돔이 좁은 모바일에서는 두 번째 고리(더 먼 빈 자리)까지 허용해 보이는 행성 이름이 모두 뜨게 한다.
   var skyRegion = {x0: 3, y0: 3, x1: W - 3, y1: (PROJ_VH || H) - 3, extraGaps: [38, 44, 50, 56], avoid: []};
   var srStage = stage.getBoundingClientRect();
-  var uiAvoid = [stage.querySelector('.hud'), stage.querySelector('.zoomctl')];
+  var uiAvoid = [stage.querySelector('.hud'), stage.querySelector('.zoomctl'), document.querySelector('#mySkyPanel')];
   for(var ua = 0; ua < uiAvoid.length; ua++){
     var uel = uiAvoid[ua]; if(!uel) continue;
     var ur = uel.getBoundingClientRect();
@@ -2659,7 +2695,8 @@ function enterSkyView(){
   var mb = $('#msBody');
   if(mb && !mb.innerHTML) buildMySkyControls(mb, {openBtn: false, conToggle: true});
   updateMySkyControls();
-  setMsCollapsed(false);
+  // 모바일: 하늘을 넓게 보도록 내 하늘 정보 패널은 컴팩트 헤더로 접어 시작(탭하면 펼침) · 와이드: 펼침 유지
+  setMsCollapsed(window.innerWidth < 900);
   document.body.classList.add('sky-mode');
   document.body.classList.remove('sight-mode');
   syncConToggle();
@@ -3065,12 +3102,12 @@ function initUI(){
     if(state.live){ state.live = false; state.playing = false; state.simMs = Date.now(); }
     else if(state.playing){ state.playing = false; }
     else { state.playing = true; }
-    syncTimeUI();
+    syncTimeUI(); hideHint();
   });
   speedSel.addEventListener('change', function(){
     state.speed = +speedSel.value;
     if(state.live && state.speed !== 1){ state.live = false; state.playing = true; }
-    syncTimeUI();
+    syncTimeUI(); hideHint();
   });
   $('#nowBtn').addEventListener('click', function(){
     state.simMs = Date.now(); state.live = true; state.playing = false; state.speed = 1;
@@ -3229,6 +3266,19 @@ function initUI(){
 
   window.addEventListener('resize', onResize);
   if(window.ResizeObserver){ new ResizeObserver(onResize).observe(stage); }
+  // 가로 스와이프 레일(상단 HUD·하단 모드/시점 레일) 양끝 페이드 표시 갱신
+  [document.querySelector('.hud'), document.querySelector('.dock-rail')].forEach(function(el){
+    if(!el) return;
+    var upd = function(){
+      var max = el.scrollWidth - el.clientWidth;
+      el.classList.toggle('fade-l', el.scrollLeft > 2);
+      el.classList.toggle('fade-r', max > 2 && el.scrollLeft < max - 2);
+    };
+    el.addEventListener('scroll', upd, {passive:true});
+    window.addEventListener('resize', upd);
+    fadeUpdaters.push(upd);
+    upd();
+  });
 }
 function onResize(){
   resizeSky();
@@ -3307,7 +3357,8 @@ window.__solar = { get ready(){ return ready; }, getState: getState, sightAt: fu
 /* =====================================================================
    메인 루프
    ===================================================================== */
-var lastT = performance.now(), lastSheetT = 0, lastSrT = 0, lastSkyT = 0;
+var lastT = performance.now(), lastSheetT = 0, lastSrT = 0, lastSkyT = 0, lastFadeT = 0;
+var fadeUpdaters = [];
 
 function loop(now){
   var dtMs = Math.min(100, Math.max(0, now - lastT));
@@ -3338,6 +3389,7 @@ function loop(now){
   drawMoonDiagram(frame, now);
   syncTimeUI();
   if(now - lastSheetT > 150){ lastSheetT = now; sheetLiveUpdate(frame); }
+  if(now - lastFadeT > 300){ lastFadeT = now; for(var fi = 0; fi < fadeUpdaters.length; fi++) fadeUpdaters[fi](); }
   if(now - lastSkyT > 500){ lastSkyT = now; updateSkyPanels(frame); if(view.mode === 'sight') updateSightPanel(frame); }
   if(now - lastSrT > 1000){ lastSrT = now; updateSrInfo(frame); }
   frameCount++;
