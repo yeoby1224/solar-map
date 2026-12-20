@@ -12,3 +12,4 @@
 - 배포: GitHub Pages (`yeoby1224/solar-map`, `CNAME` = `solar.yeobylab.com`, Cloudflare DNS only CNAME → `yeoby1224.github.io`)
 - 자산 재생성: `scripts/make_assets.py` (og-image.png · apple-touch-icon.png)
 - 로컬 검증: `LD_LIBRARY_PATH=/workspace/browser-libs/usr/lib/x86_64-linux-gnu:/workspace/browser-libs/lib/x86_64-linux-gnu python3 tests/test_site.py`
+- **개인정보처리방침**: `privacy.html` (`https://solar.yeobylab.com/privacy.html`) — 앱 `com.yeoby.solarmap`과 웹사이트에 공통 적용. Play Console 앱 콘텐츠 개인정보처리방침 URL로 사용

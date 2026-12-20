@@ -68,7 +68,7 @@ def main():
         return (WEB / rel).read_text(encoding="utf-8")
 
     # ---------- 1. 정적 파일 ----------
-    required = ["index.html", "CNAME", "robots.txt", "sitemap.xml", "favicon.svg", "og-image.png",
+    required = ["index.html", "privacy.html", "CNAME", "robots.txt", "sitemap.xml", "favicon.svg", "og-image.png",
                 "apple-touch-icon.png", "README.md"]
     missing = [f for f in required if not (WEB / f).is_file()]
     check("필수 파일 %d개 존재" % len(required), not missing, missing)
@@ -78,6 +78,13 @@ def main():
           "Sitemap: https://solar.yeobylab.com/sitemap.xml" in robots)
     sm = tx("sitemap.xml")
     check("sitemap.xml loc = https://solar.yeobylab.com/", f"<loc>{SITE}</loc>" in sm)
+    check("sitemap.xml privacy.html 포함", "<loc>https://solar.yeobylab.com/privacy.html</loc>" in sm)
+    pv = tx("privacy.html")
+    check("privacy.html: 시행일·운영자·문의·패키지명·핵심 문구",
+          "시행일: 2026년 12월 20일" in pv and "여비랩" in pv and "lsyibbo@gmail.com" in pv
+          and "com.yeoby.solarmap" in pv and "localStorage" in pv and "제3자" in pv
+          and "광고·분석 SDK" in pv and "위치" in pv
+          and '<link rel="canonical" href="https://solar.yeobylab.com/privacy.html">' in pv)
     im = Image.open(WEB / "og-image.png")
     check("og-image.png 1200×630 PNG", im.size == (1200, 630) and im.format == "PNG", f"{im.size} {im.format}")
     im2 = Image.open(WEB / "apple-touch-icon.png")
@@ -116,7 +123,7 @@ def main():
     httpd = socketserver.TCPServer(("127.0.0.1", PORT), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{PORT}/"
-    for f in ("index.html", "robots.txt", "sitemap.xml", "og-image.png", "favicon.svg", "apple-touch-icon.png"):
+    for f in ("index.html", "privacy.html", "robots.txt", "sitemap.xml", "og-image.png", "favicon.svg", "apple-touch-icon.png"):
         with urllib.request.urlopen(base + f) as r:
             check("HTTP 200: " + f, r.status == 200, r.status)
 
