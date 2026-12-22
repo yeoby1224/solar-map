@@ -277,6 +277,45 @@ def main():
         page.screenshot(path=str(SHOTS / "mobile-mysky-constellations.png"))
         page.click("#conToggle")
         page.wait_for_timeout(500)
+        # ---- 내 하늘 퀵 바: 패널 밖 「별자리」·「북쪽 정렬」 ----
+        qb = page.evaluate('''() => {
+            const R = s => { const el = document.querySelector(s); if(!el) return null; const r = el.getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height,right:r.right,bottom:r.bottom,top:r.top,left:r.left}; };
+            const q = document.querySelector('#skyQuickBar'), cb = document.querySelector('#quickConBtn'), nb = document.querySelector('#northUpBtn');
+            if (!q || !cb || !nb) return null;
+            const qr = R('#skyQuickBar'), mr = R('#modeTabs'), cr = R('#mySkyPanel'), zr = R('.zoomctl');
+            const ov = (a, b) => !(a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5 || a.right <= b.left + 0.5 || b.right <= a.left + 0.5);
+            return {display: getComputedStyle(q).display, w: qr.w, h: qr.h, inDock: !!q.closest('.dock-rail') && !q.closest('#mySkyPanel'),
+                    con: cb.textContent.trim(), north: nb.textContent.trim(), conH: cb.getBoundingClientRect().height, northH: nb.getBoundingClientRect().height,
+                    conP: cb.getAttribute('aria-pressed'), northP: nb.getAttribute('aria-pressed'), conRight: cb.getBoundingClientRect().right, northRight: nb.getBoundingClientRect().right,
+                    afterTabs: cb.getBoundingClientRect().left >= mr.right - 0.5, ovChip: ov(qr, cr), ovZoom: ov(qr, zr), vw: innerWidth};
+        }''')
+        check("내 하늘 퀵 바: 패널 밖 도크 레일(탭 옆)에 「별자리」·「북쪽 정렬」 44px · 기본 OFF · 화면 안 · 겹침 없음",
+              qb is not None and qb["display"] != "none" and qb["w"] > 0 and qb["h"] >= 43.5 and qb["inDock"] and qb["afterTabs"]
+              and qb["con"] == "별자리" and qb["north"] == "북쪽 정렬" and qb["conH"] >= 43.5 and qb["northH"] >= 43.5
+              and qb["conP"] == "false" and qb["northP"] == "false" and qb["northRight"] <= qb["vw"]
+              and not qb["ovChip"] and not qb["ovZoom"], qb)
+        page.click("#quickConBtn")
+        page.wait_for_timeout(600)
+        s_q = st(page)
+        check("퀵 「별자리」 탭 → ON · 패널 안 토글과 동기화(.on · aria-pressed)",
+              s_q["showConstellations"] is True and len(s_q["constellations"]) >= 23
+              and page.evaluate("document.querySelector('#quickConBtn').getAttribute('aria-pressed')") == "true"
+              and page.evaluate("document.querySelector('#conToggle').getAttribute('aria-pressed')") == "true"
+              and page.evaluate("document.querySelector('#conToggle').classList.contains('on')"), s_q["showConstellations"])
+        page.click("#quickConBtn")
+        page.wait_for_timeout(400)
+        check("퀵 「별자리」 다시 탭 → OFF · 패널 토글도 OFF",
+              st(page)["showConstellations"] is False and page.evaluate("document.querySelector('#conToggle').getAttribute('aria-pressed')") == "false")
+        page.click("#northUpBtn")
+        page.wait_for_timeout(1100)
+        sn = st(page)
+        nn = {c["key"]: c for c in sn["skyCardinals"]}.get("N")
+        check("퀵 「북쪽 정렬」 ON → N 라벨이 화면 상단 중앙(x≈W/2 · y<H/2) · skyNorthLock",
+              sn["skyNorthLock"] is True and nn is not None and nn["visible"]
+              and abs(nn["x"] - sn["canvas"]["w"] / 2) <= 1.5 and nn["y"] < sn["canvas"]["h"] / 2, (nn, sn["canvas"]))
+        page.click("#northUpBtn")
+        page.wait_for_timeout(400)
+        check("퀵 「북쪽 정렬」 다시 탭 → OFF", st(page)["skyNorthLock"] is False and page.evaluate("document.querySelector('#northUpBtn').getAttribute('aria-pressed')") == "false")
         page.click('#modeTabs button[data-mode="map"]')
         page.wait_for_timeout(900)
 

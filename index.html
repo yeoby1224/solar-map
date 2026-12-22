@@ -184,6 +184,16 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .modebar button{flex:0 0 auto;min-width:0;height:44px;padding:0 11px;border-radius:12px;background:rgba(14,23,44,.85);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap;transition:background .15s,color .15s}
 .modebar button.on{background:linear-gradient(180deg,#ffe09c,#f2ae45);color:var(--gold-ink);font-weight:800;border-color:transparent;box-shadow:0 2px 10px rgba(255,180,70,.3)}
 .modebar button:active{transform:scale(.98)}
+/* 내 하늘 퀵 토글(「내 하늘 · 별자리」 탭 바로 옆) — 패널을 열지 않아도 한 번에: 별자리 같이 보기 · 북쪽 정렬 */
+.sky-quick{display:none;flex:0 0 auto;align-items:center;gap:4px;min-width:0}
+body.sky-mode .sky-quick{display:flex}
+.qbtn{flex:0 0 auto;height:44px;padding:0 9px;border-radius:12px;background:rgba(14,23,44,.85);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.qbtn::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.5;flex:0 0 8px}
+.qbtn.on.conq{color:#e6f4ff;background:rgba(143,211,255,.18);border-color:rgba(143,211,255,.72);font-weight:800}
+.qbtn.on.conq::before{background:var(--cyan);opacity:1;box-shadow:0 0 8px rgba(143,211,255,.85)}
+.qbtn.on.northq{color:#ffe1a8;background:rgba(255,198,92,.16);border-color:rgba(255,198,92,.6);font-weight:800}
+.qbtn.on.northq::before{background:var(--gold);opacity:1;box-shadow:0 0 8px rgba(255,198,92,.85)}
+.qbtn:active{transform:scale(.97)}
 /* 하단 컴팩트 범례 (지도 위 글자 라벨 대신) — 탭하면 해당 행성 선택 */
 .legend{display:flex;align-items:center;gap:0;min-width:0;height:44px;overflow-x:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:12px;padding:0 2px;background:rgba(8,14,28,.55)}
 .legend::-webkit-scrollbar{display:none}
@@ -276,6 +286,8 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
   .modebar{gap:3px;padding:3px;border-radius:14px;background:rgba(10,17,34,.9);border:1px solid var(--line)}
   .modebar button{flex:1 1 0;height:44px;padding:0 6px;border-radius:11px;font-size:12.5px;background:none;border:0}
   .modebar button.on{background:linear-gradient(180deg,#ffe09c,#f2ae45);border:0}
+  .sky-quick{align-items:stretch;gap:5px}
+  .sky-quick .qbtn{flex:1 1 0;justify-content:center;height:44px;padding:0 8px;border-radius:12px;font-size:12.5px}
   .timerow{flex-wrap:wrap;gap:6px}
   .tbtn{padding:0 12px;font-size:14px}
   #speedSel{max-width:none;padding:0 8px;font-size:12.5px}
@@ -401,6 +413,10 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
         <button type="button" class="vbtn" data-view="sight" data-ko="지구 시선" data-en="Earth sight">지구 시선</button>
         <button type="button" class="vbtn" data-view="level" data-ko="수평(같은 선상)" data-en="Edge-on">수평(같은 선상)</button>
         <button type="button" class="vbtn" data-view="top" data-ko="위에서(탑뷰)" data-en="Top-down">위에서(탑뷰)</button>
+      </div>
+      <div class="sky-quick" id="skyQuickBar" role="group" aria-label="내 하늘 빠른 설정" data-aria-ko="내 하늘 빠른 설정" data-aria-en="My sky quick toggles">
+        <button type="button" id="quickConBtn" class="qbtn conq" aria-pressed="false" data-ko="별자리" data-en="Constellations">별자리</button>
+        <button type="button" id="northUpBtn" class="qbtn northq" aria-pressed="false" data-ko="북쪽 정렬" data-en="North up">북쪽 정렬</button>
       </div>
       </div>
       <div class="legend" id="legend" role="group" aria-label="범례 · 행성 선택" data-aria-ko="범례 · 행성 선택" data-aria-en="Legend · select a planet">
@@ -898,7 +914,7 @@ function $(s, el){ return (el || document).querySelector(s); }
 function $$(s, el){ return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
 
 var state = { simMs: Date.now(), live: true, playing: false, speed: 1, ref: 'sun', scale: 'compact', showPluto: true,
-  showConstellations: false, lang: 'ko',
+  showConstellations: false, skyNorthLock: false, lang: 'ko',
   obs: { lat: 37.20, lon: 127.00, name: '화성', source: 'preset', presetId: 'hwaseong' } };
 /* 저장된 언어 선택 (사용자가 토글했을 때만 localStorage에 기록) */
 try{ var savedLang = localStorage.getItem(LANG_KEY); if(savedLang === 'en' || savedLang === 'ko') state.lang = savedLang; }catch(e){}
@@ -917,10 +933,11 @@ var view = {
 var stage = $('#stage'), sky = $('#sky'), sctx = sky.getContext('2d');
 var W = 0, H = 0, DPR = 1;
 var ready = false, frameCount = 0, lastFrame = null, lastHits = [];
-var lastLabels = [], lastIndicators = [], lastConstellations = [], lastSight = null;
+var lastLabels = [], lastIndicators = [], lastConstellations = [], lastSkyCardinals = [], lastSight = null;
 var lastMoons = [], lastMoonSystems = {};
 var geoStats = {requests: 0, ok: 0, fail: 0, pending: false};
 var SKY_R = 5, SKY_CAM_D = 14;
+var SKY_NORTH_YAW = -Math.PI/2;   // 돔 카메라가 남쪽 위에 있어 북쪽(N) 지평선이 화면 맨 위(12시 방향) 중앙에 오는 시점
 function wrapPi(a){ return ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; }
 
 function resizeSky(){
@@ -2216,18 +2233,26 @@ function drawSkyDome(ctx, cam, frame, now){
   }
 
   // ---- 지평선 방위 (북·동·남·서) ----
-  var cardinals = [[T('북 N', 'N'), 0], [T('동 E', 'E'), 90], [T('남 S', 'S'), 180], [T('서 W', 'W'), 270]];
+  var cardinals = [[T('북 N', 'N'), 0, 'N'], [T('동 E', 'E'), 90, 'E'], [T('남 S', 'S'), 180, 'S'], [T('서 W', 'W'), 270, 'W']];
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  var cardOut = [];
   for(i = 0; i < cardinals.length; i++){
     var cp2 = toCam(skyPoint(0, cardinals[i][1], R*1.06), cam);
-    if(cp2.z <= near) continue;
-    var sc2 = toScreen(cp2, cam);
-    if(sc2.x < -20 || sc2.x > W + 20 || sc2.y < -20 || sc2.y > H + 20) continue;
-    ctx.font = '800 13px ' + FONT_READ;
-    ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(3,6,14,0.88)';
-    ctx.strokeText(cardinals[i][0], sc2.x, sc2.y);
-    ctx.fillStyle = '#ffd98a'; ctx.fillText(cardinals[i][0], sc2.x, sc2.y);
+    var cardVis = false, cardX = null, cardY = null;
+    if(cp2.z > near){
+      var sc2 = toScreen(cp2, cam);
+      cardX = sc2.x; cardY = sc2.y;
+      if(!(sc2.x < -20 || sc2.x > W + 20 || sc2.y < -20 || sc2.y > H + 20)){
+        cardVis = true;
+        ctx.font = '800 13px ' + FONT_READ;
+        ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(3,6,14,0.88)';
+        ctx.strokeText(cardinals[i][0], sc2.x, sc2.y);
+        ctx.fillStyle = '#ffd98a'; ctx.fillText(cardinals[i][0], sc2.x, sc2.y);
+      }
+    }
+    cardOut.push({key: cardinals[i][2], text: cardinals[i][0], x: cardX, y: cardY, visible: cardVis});
   }
+  lastSkyCardinals = cardOut;
   // ---- 천정 ----
   var zc = toCam(skyPoint(90, 0, R), cam);
   if(zc.z > near){
@@ -2675,15 +2700,36 @@ function setMsCollapsed(c){
 function hideSkyPanel(){ var mp = $('#mySkyPanel'); if(mp) mp.hidden = true; }
 function hideSightPanel(){ var sp = $('#sightPanel'); if(sp) sp.hidden = true; }
 function syncConToggle(){
-  var b = document.querySelector('#conToggle'); if(!b) return;
-  b.classList.toggle('on', !!state.showConstellations);
-  b.setAttribute('aria-pressed', state.showConstellations ? 'true' : 'false');
+  // 패널 안(#conToggle)과 패널 밖 퀵 바(#quickConBtn)가 항상 같은 상태(.on · aria-pressed)를 보여 준다
+  var btns = document.querySelectorAll('#conToggle, #quickConBtn');
+  for(var i = 0; i < btns.length; i++){
+    btns[i].classList.toggle('on', !!state.showConstellations);
+    btns[i].setAttribute('aria-pressed', state.showConstellations ? 'true' : 'false');
+  }
+  var nb = document.querySelector('#northUpBtn');
+  if(nb){
+    nb.classList.toggle('on', !!state.skyNorthLock);
+    nb.setAttribute('aria-pressed', state.skyNorthLock ? 'true' : 'false');
+  }
 }
 function toggleConstellations(){
   state.showConstellations = !state.showConstellations;
   syncConToggle();
   toast(state.showConstellations ? T('별자리 같이 보기 · 별자리 표시', 'Show constellations · constellations on') : T('행성만 보기 · 별자리 숨김', 'Planets only · constellations off'));
 }
+/* 「북쪽 정렬」: 켜면 북쪽(N)이 화면 맨 위(12시 방향) 중앙에 오도록 부드럽게 돌리고, 켜져 있는 동안 좌우 방위 회전을 잠근다(위아래 기울기·확대는 자유) */
+function setNorthLock(on){
+  state.skyNorthLock = !!on;
+  if(state.skyNorthLock){
+    view.skyYawGoal = view.skyYaw + wrapPi(SKY_NORTH_YAW - view.skyYaw);
+    if(view.skyPitchGoal < 0.25) view.skyPitchGoal = 0.42;
+    toast(T('북쪽 정렬 — 북쪽을 맨 위로 고정', 'North up — North locked to the top'));
+  } else {
+    toast(T('북쪽 정렬 해제 — 좌우 자유 회전', 'North up off — free left/right rotation'));
+  }
+  syncConToggle();
+}
+function toggleNorthLock(){ setNorthLock(!state.skyNorthLock); }
 function enterSkyView(){
   view.mode = 'sky';
   view.selectedId = null; view.focusId = null;
@@ -2897,8 +2943,13 @@ function aimAtIndicator(id){
     var body = frame.mySky.bodies[id]; if(!body) return;
     var p = skyPoint(body.alt, body.az, SKY_R);
     var yaw = Math.atan2(p.y, p.x), pitch = Math.asin(clamp(p.z/SKY_R, -1, 1));
-    view.skyYawGoal = view.skyYaw + wrapPi(yaw - view.skyYaw);
-    view.skyPitchGoal = clamp(pitch, -89*DEG, 89*DEG);
+    if(state.skyNorthLock){
+      // 북쪽 정렬 중: 좌우(방위)는 북쪽 위로 잠근 채 위아래 기울기만 맞춘다
+      view.skyPitchGoal = clamp(pitch, -89*DEG, 89*DEG);
+    } else {
+      view.skyYawGoal = view.skyYaw + wrapPi(yaw - view.skyYaw);
+      view.skyPitchGoal = clamp(pitch, -89*DEG, 89*DEG);
+    }
     toast(T(body.ko + ' 방향으로 회전', 'Turning toward ' + body.en));
     return;
   }
@@ -3053,6 +3104,13 @@ function initUI(){
     updateViewButtons(); updateModeTabs(); hideHint();
   });
   // 하단 모드 탭: 태양계 지도 ↔ 내 하늘·별자리 (지구 카드에서 분리된 별도 메뉴)
+  // 내 하늘 퀵 토글(별자리 같이 보기 · 북쪽 정렬) — 패널 밖 도크 레일에 항상 표시
+  var qbar = $('#skyQuickBar');
+  if(qbar) qbar.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    if(b.id === 'quickConBtn'){ toggleConstellations(); hideHint(); }
+    else if(b.id === 'northUpBtn'){ if(view.mode === 'sky'){ toggleNorthLock(); hideHint(); } }
+  });
   $('#modeTabs').addEventListener('click', function(e){
     var b = e.target.closest('button[data-mode]'); if(!b) return;
     var m = b.dataset.mode;
@@ -3191,7 +3249,7 @@ function initUI(){
         view.lookYaw = view.lookYawGoal = view.lookYaw - dx*k;
         view.lookPitch = view.lookPitchGoal = clamp(view.lookPitch + dy*k, -89*DEG, 89*DEG);
       } else if(view.mode === 'sky'){
-        view.skyYaw = view.skyYawGoal = view.skyYaw - dx*k;
+        if(!state.skyNorthLock) view.skyYaw = view.skyYawGoal = view.skyYaw - dx*k;   // 북쪽 정렬 중에는 좌우 회전 잠금
         view.skyPitch = view.skyPitchGoal = clamp(view.skyPitch + dy*k, -89*DEG, 89*DEG);
       } else {
         view.yaw = view.yawGoal = view.yaw - dx*k;
@@ -3325,6 +3383,8 @@ function getState(){
   return {
     ready: ready, timeMs: state.simMs, live: state.live, playing: state.playing, speed: state.speed,
     ref: state.ref, scale: state.scale, showPluto: state.showPluto, showConstellations: !!state.showConstellations,
+    skyNorthLock: !!state.skyNorthLock,
+    skyCardinals: lastSkyCardinals.map(function(c){ return {key:c.key, text:c.text, x:c.x, y:c.y, visible:c.visible}; }),
     selectedId: view.selectedId, focusId: view.focusId, viewMode: view.mode,
     yaw: view.yaw, pitch: view.pitch, yawGoal: view.yawGoal, pitchGoal: view.pitchGoal,
     dist: view.dist, distTarget: view.distTarget,
@@ -3381,10 +3441,12 @@ function loop(now){
   } else if(view.mode === 'sight'){
     drawStars(ctx, cam, now);
     drawSightScene(ctx, cam, frame, now);
+    lastSkyCardinals = [];
   } else {
     drawStars(ctx, cam, now);
     drawOrbits(ctx, cam, frame);
     drawScene(ctx, cam, frame, now);
+    lastSkyCardinals = [];
   }
   drawMoonDiagram(frame, now);
   syncTimeUI();
