@@ -104,7 +104,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 #sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #sky.dragging{cursor:grabbing}
 /* 상단 HUD: 한 줄 슬림 레일(가로 스와이프) — 세로 공간을 차지하지 않게 */
-.hud{position:absolute;top:6px;left:6px;z-index:8;display:flex;flex-wrap:nowrap;gap:4px;max-width:calc(100% - 56px);overflow-x:auto;scrollbar-width:none;pointer-events:auto;-webkit-overflow-scrolling:touch}
+.hud{position:absolute;top:6px;left:6px;z-index:8;display:flex;flex-wrap:nowrap;gap:4px;max-width:calc(100% - 84px);overflow-x:auto;scrollbar-width:none;pointer-events:auto;-webkit-overflow-scrolling:touch}
 .hud::-webkit-scrollbar{display:none}
 .dock-rail::-webkit-scrollbar{display:none}
 .hud > *{pointer-events:auto;flex:0 0 auto}
@@ -128,7 +128,42 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .langseg button{height:44px;min-width:32px;padding:0 6px;border-radius:10px;font-size:11px;font-weight:700;color:var(--ink2);white-space:nowrap;transition:background .15s,color .15s}
 .langseg button.on{background:linear-gradient(180deg,#ffe09c,#f2ae45);color:var(--gold-ink);font-weight:800}
 .langseg button:active{transform:scale(.96)}
-.zoomctl{position:absolute;right:8px;top:8px;z-index:8;display:flex;flex-direction:column;gap:6px}
+.zoomctl{position:absolute;right:8px;top:54px;z-index:8;display:flex;flex-direction:column;gap:5px}
+/* 상단 오른쪽 「간단 보기 (달 기준)」 — 남쪽 하늘 미니 그래픽 + 행성 위치 표 모달 */
+.mvopen{position:absolute;right:8px;top:6px;z-index:9;height:44px;padding:0 9px;border-radius:13px;background:rgba(40,28,10,.78);border:1px solid rgba(255,198,92,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--gold);font-size:11px;font-weight:800;letter-spacing:-.03em;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-shadow:0 4px 14px -6px rgba(0,0,0,.85)}
+.mvopen:active{transform:scale(.97);background:rgba(64,44,14,.9)}
+.mvoverlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));background:rgba(2,5,12,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.mvoverlay[hidden]{display:none}
+.mvcard{width:min(460px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:10px 12px 11px;border-radius:20px;border:1px solid var(--line2);background:linear-gradient(180deg,#0a1226,#050a17);box-shadow:0 24px 70px -18px rgba(0,0,0,.95),0 0 0 1px rgba(0,0,0,.5)}
+.mvhead{display:flex;align-items:flex-start;gap:6px}
+.mvtitles{flex:1;min-width:0}
+.mvtitles b{display:block;font-family:var(--disp);font-size:17px;font-weight:400;line-height:1.15}
+.mvtitles small{display:block;margin-top:2px;font-size:10.5px;color:var(--ink2);font-family:var(--mono);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mvclose{width:44px;height:44px;flex:0 0 44px;border-radius:12px;display:grid;place-items:center;font-size:15px;color:var(--ink2);background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.mvclose:active{background:rgba(255,255,255,.13)}
+.mvcontrols{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0}
+.mvbtn{flex:1 1 0;min-width:44px;height:44px;padding:0 6px;border-radius:12px;background:rgba(14,23,44,.9);border:1px solid var(--line2);font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+.mvbtn:active{transform:scale(.97)}
+.mvbtn.primary{background:linear-gradient(180deg,#ffe09c,#f2ae45);color:var(--gold-ink);border:0;font-weight:800;box-shadow:0 2px 10px rgba(255,180,70,.3)}
+.mvbtn:disabled{opacity:.35}
+.mvwhen{display:block;text-align:right;font-size:10.5px;font-family:var(--mono);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em;margin-top:-2px}
+.mvgraph{position:relative;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#060c1a;flex:0 0 auto}
+#mvCanvas{display:block;width:100%;height:212px}
+.mvcols{display:grid;grid-template-columns:12px minmax(0,1fr) 50px 76px 88px;align-items:center;gap:6px;padding:2px 2px 3px;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.mvcols span:nth-child(n+3){text-align:right}
+.mvlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.mvlist li{display:grid;grid-template-columns:12px minmax(0,1fr) 50px 76px 88px;align-items:center;gap:6px;padding:5px 2px;border-bottom:1px solid var(--line);font-size:11.5px;min-width:0}
+.mvlist li:last-child{border-bottom:0}
+.mvdot{width:9px;height:9px;border-radius:50%;box-shadow:0 0 7px currentColor}
+.mvlist .mvname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:12px}
+.mvlist .mvalt,.mvlist .mvaz{font-family:var(--mono);font-size:10.5px;color:var(--ink2);text-align:right;white-space:nowrap;letter-spacing:-.03em}
+.mvlist .mvrel{font-family:var(--mono);font-size:10.5px;font-weight:700;text-align:right;white-space:nowrap;letter-spacing:-.03em}
+.mvlist .mvrel.east{color:var(--cyan)}
+.mvlist .mvrel.west{color:#ffb072}
+.mvlist .mvrel.same{color:var(--muted);font-weight:600}
+.mvlist li.mvempty{display:block;padding:10px 4px;font-size:11px;color:var(--muted);border-bottom:0}
+.mvsummary{font-size:11px;font-family:var(--mono);color:var(--ink2);padding:6px 9px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--line);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mvnote{margin:0;font-size:9.5px;color:var(--muted);line-height:1.45}
 .zoomctl button{width:44px;height:44px;border-radius:13px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:19px;font-weight:700;color:var(--ink);display:grid;place-items:center;line-height:1}
 .zoomctl button:active{transform:scale(.95);background:var(--glass2)}
 .hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;max-width:calc(100% - 24px);padding:6px 12px;border-radius:999px;background:rgba(5,10,22,.74);border:1px solid var(--line);font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .8s}
@@ -255,7 +290,7 @@ body.sky-mode .sky-quick{display:flex}
 .mysky.sheet,.sight.sheet{max-height:min(27dvh,236px)}
 /* 모바일: 접힌 내 하늘·시선 패널은 상단 HUD 옆의 컴팩트 칩으로 — 하늘을 가리지 않게(탭하면 시트로 펼침) */
 @media (max-width:899px){
-  .mysky.sheet.collapsed,.sight.sheet.collapsed{position:fixed;top:calc(46px + env(safe-area-inset-top));left:84px;right:56px;bottom:auto;max-height:none;background:rgba(8,14,28,.82);border-radius:14px;box-shadow:0 8px 22px -12px rgba(0,0,0,.8)}
+  .mysky.sheet.collapsed,.sight.sheet.collapsed{position:fixed;top:calc(46px + env(safe-area-inset-top));left:84px;right:84px;bottom:auto;max-height:none;background:rgba(8,14,28,.82);border-radius:14px;box-shadow:0 8px 22px -12px rgba(0,0,0,.8)}
   .mysky.sheet.collapsed .sheet-head,.sight.sheet.collapsed .sheet-head{min-height:44px;padding:0 2px 0 10px}
   .mysky.sheet.collapsed .pnames b,.sight.sheet.collapsed .pnames b{font-size:14px}
   .mysky.sheet.collapsed .pnames small,.sight.sheet.collapsed .pnames small{font-size:9.5px;margin-top:0}
@@ -298,9 +333,14 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
   .lg-cap{display:inline}
   .legend{flex-wrap:wrap;overflow:visible;height:auto;min-height:44px;padding:0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent}
   .lg-item{height:40px;font-size:11.5px;padding:0 6px}
-  .hud{top:12px;left:12px;max-width:calc(100% - 78px);flex-wrap:wrap;overflow:visible;gap:5px;pointer-events:none;mask-image:none;-webkit-mask-image:none}
+  .hud{top:12px;left:12px;max-width:calc(100% - 96px);flex-wrap:wrap;overflow:visible;gap:5px;pointer-events:none;mask-image:none;-webkit-mask-image:none}
   .hud.fade-l,.hud.fade-r{-webkit-mask-image:none;mask-image:none}
-  .zoomctl{top:12px;right:12px}
+  .zoomctl{top:64px;right:12px;gap:6px}
+  .mvopen{top:12px;right:12px;height:44px;font-size:12px;padding:0 12px}
+  #mvCanvas{height:240px}
+  .mvcols,.mvlist li{grid-template-columns:14px minmax(0,1fr) 62px 92px 104px;font-size:12.5px}
+  .mvlist .mvalt,.mvlist .mvaz,.mvlist .mvrel{font-size:11.5px}
+  .mvlist .mvname{font-size:13px}
   .hint{bottom:14px}
   .mysky.sheet{max-height:calc(100dvh - 250px)}
   .sight.sheet{max-height:calc(100dvh - 330px)}
@@ -325,6 +365,7 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
 
   <main id="stage" aria-label="3D 태양계 지도">
     <canvas id="sky"></canvas>
+    <button type="button" id="moonViewBtn" class="mvopen" aria-haspopup="dialog" aria-controls="moonView" data-ko="간단 보기" data-en="Simple" data-aria-ko="달 위치 기준 간단 보기" data-aria-en="Simple view · Moon reference" data-title-ko="달 위치 기준 간단 보기 (남쪽 하늘)" data-title-en="Simple view · Moon reference (southern sky)" title="달 위치 기준 간단 보기 (남쪽 하늘)">간단 보기</button>
     <div class="hud">
       <div class="seg" id="refSeg" role="group" aria-label="기준" data-aria-ko="기준" data-aria-en="Reference">
         <button type="button" data-ref="sun" class="on" aria-pressed="true" data-ko="태양 기준" data-en="Sun ref.">태양 기준</button>
@@ -441,6 +482,39 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
   </aside>
 
   <p id="srInfo" class="sr-only" aria-live="off"></p>
+</div>
+
+<!-- 달 위치 기준 간단 보기 — 위젯과 같은 모양의 남쪽 하늘 미니 그래픽 + 행성 위치 표 -->
+<div id="moonView" class="mvoverlay" hidden role="dialog" aria-modal="true" aria-labelledby="mvTitle">
+  <div class="mvcard">
+    <div class="mvhead">
+      <div class="mvtitles">
+        <b id="mvTitle" data-ko="달 위치 기준 간단 보기" data-en="Simple View · Moon Reference">달 위치 기준 간단 보기</b>
+        <small id="mvSub">–</small>
+      </div>
+      <button type="button" id="mvClose" class="mvclose" data-aria-ko="닫기" data-aria-en="Close" aria-label="닫기">✕</button>
+    </div>
+    <div class="mvcontrols" role="group" data-aria-ko="시간 조절" data-aria-en="Time controls" aria-label="시간 조절">
+      <button type="button" id="mvMinus" class="mvbtn" data-aria-ko="1시간 앞 (달 남중 −1시간)" data-aria-en="One hour earlier" aria-label="1시간 앞 (달 남중 −1시간)">−1h</button>
+      <button type="button" id="mvTransit" class="mvbtn primary" data-ko="남중" data-en="Transit">남중</button>
+      <button type="button" id="mvPlus" class="mvbtn" data-aria-ko="1시간 뒤 (달 남중 +1시간)" data-aria-en="One hour later" aria-label="1시간 뒤 (달 남중 +1시간)">+1h</button>
+      <button type="button" id="mvNow" class="mvbtn" data-ko="지금" data-en="Now">지금</button>
+    </div>
+    <div id="mvWhen" class="mvwhen">–</div>
+    <div class="mvgraph">
+      <canvas id="mvCanvas" data-aria-ko="남쪽 하늘 미니 그래픽 — 동쪽(왼쪽)에서 남쪽(가운데), 서쪽(오른쪽)으로 달과 행성 배치" data-aria-en="Southern sky mini graphic — Moon and planets from east (left) through south (center) to west (right)" aria-label="남쪽 하늘 미니 그래픽 — 동쪽(왼쪽)에서 남쪽(가운데), 서쪽(오른쪽)으로 달과 행성 배치"></canvas>
+    </div>
+    <div class="mvcols" aria-hidden="true">
+      <span></span>
+      <span data-ko="행성" data-en="Planet">행성</span>
+      <span data-ko="고도" data-en="Alt">고도</span>
+      <span data-ko="방위" data-en="Az">방위</span>
+      <span data-ko="달 기준" data-en="From Moon">달 기준</span>
+    </div>
+    <ul id="mvList" class="mvlist" data-aria-ko="지평선 위 행성과 달 기준 방향" data-aria-en="Planets above the horizon and direction from the Moon" aria-label="지평선 위 행성과 달 기준 방향"></ul>
+    <div id="mvSummary" class="mvsummary">–</div>
+    <p class="mvnote" data-ko="남쪽 하늘 정면 보기 · 가로: 동 90°(왼쪽) ~ 남 180°(가운데) ~ 서 270°(오른쪽), 세로: 지평선 0° ~ 천정 90° · 지평선 위 행성은 가장자리 화살표(←수, 화→)로 표시 · 계산: 앱 관측 위치·날짜의 달 남중(달이 가장 높이 뜨는 시각) 기준" data-en="South-facing sky · horizontal: E 90° (left) – S 180° (center) – W 270° (right); vertical: horizon 0° – zenith 90° · planets above the horizon outside east–west are shown as edge arrows (←Mer, Mar→) · computed for the app’s location and date at Moon transit (when the Moon is highest)">남쪽 하늘 정면 보기 · 가로: 동 90°(왼쪽) ~ 남 180°(가운데) ~ 서 270°(오른쪽), 세로: 지평선 0° ~ 천정 90° · 지평선 위 행성은 가장자리 화살표(←수, 화→)로 표시 · 계산: 앱 관측 위치·날짜의 달 남중(달이 가장 높이 뜨는 시각) 기준</p>
+  </div>
 </div>
 
 <script>
@@ -2044,7 +2118,7 @@ function drawSightScene(ctx, cam, frame, now){
   // ---- 라벨 (확대 버튼 영역은 피함) ----
   var region = {x0: 3, y0: 3, x1: W - 3, y1: (PROJ_VH || H) - 3, avoid: []};
   var sr = stage.getBoundingClientRect();
-  [stage.querySelector('.zoomctl'), stage.querySelector('.hud'), document.querySelector('#sightPanel')].forEach(function(uel){
+  [stage.querySelector('.zoomctl'), stage.querySelector('.hud'), document.querySelector('#sightPanel'), stage.querySelector('#moonViewBtn')].forEach(function(uel){
     if(!uel) return;
     var ur = uel.getBoundingClientRect();
     if(ur.width > 1 && ur.height > 1) region.avoid.push({x0: ur.left - sr.left, y0: ur.top - sr.top, x1: ur.right - sr.left, y1: ur.bottom - sr.top});
@@ -2268,7 +2342,7 @@ function drawSkyDome(ctx, cam, frame, now){
   // 돔이 좁은 모바일에서는 두 번째 고리(더 먼 빈 자리)까지 허용해 보이는 행성 이름이 모두 뜨게 한다.
   var skyRegion = {x0: 3, y0: 3, x1: W - 3, y1: (PROJ_VH || H) - 3, extraGaps: [38, 44, 50, 56], avoid: []};
   var srStage = stage.getBoundingClientRect();
-  var uiAvoid = [stage.querySelector('.hud'), stage.querySelector('.zoomctl'), document.querySelector('#mySkyPanel')];
+  var uiAvoid = [stage.querySelector('.hud'), stage.querySelector('.zoomctl'), document.querySelector('#mySkyPanel'), stage.querySelector('#moonViewBtn')];
   for(var ua = 0; ua < uiAvoid.length; ua++){
     var uel = uiAvoid[ua]; if(!uel) continue;
     var ur = uel.getBoundingClientRect();
@@ -3142,6 +3216,16 @@ function initUI(){
     toast(T('언어: 한국어', 'Language: English'));
   });
 
+  // 달 위치 기준 간단 보기 (상단 오른쪽 「간단 보기」)
+  var mvOpenBtn = $('#moonViewBtn'); if(mvOpenBtn) mvOpenBtn.addEventListener('click', function(){ openMoonView(); });
+  var mvCloseBtn = $('#mvClose'); if(mvCloseBtn) mvCloseBtn.addEventListener('click', closeMoonView);
+  var mvOv = $('#moonView'); if(mvOv) mvOv.addEventListener('click', function(e){ if(e.target === mvOv) closeMoonView(); });
+  var mvMinusBtn = $('#mvMinus'); if(mvMinusBtn) mvMinusBtn.addEventListener('click', function(){ mvShift(-1); });
+  var mvPlusBtn = $('#mvPlus'); if(mvPlusBtn) mvPlusBtn.addEventListener('click', function(){ mvShift(1); });
+  var mvTransitBtn = $('#mvTransit'); if(mvTransitBtn) mvTransitBtn.addEventListener('click', mvResetTransit);
+  var mvNowBtn = $('#mvNow'); if(mvNowBtn) mvNowBtn.addEventListener('click', mvSetNow);
+  document.addEventListener('keydown', function(e){ if((e.key === 'Escape' || e.key === 'Esc') && mv.open){ closeMoonView(); } });
+
   // 확대 · 축소 · 초기화
   $('#zoomIn').addEventListener('click', function(){ zoomStep(0.7); });
   $('#zoomOut').addEventListener('click', function(){ zoomStep(1/0.7); });
@@ -3340,10 +3424,367 @@ function initUI(){
 }
 function onResize(){
   resizeSky();
+  if(mv.open && mv.data) drawMoonPlot(mv.data);
   if(view.focusId === null && view.mode === 'orbit' && view.autoFit){
     view.distTarget = fitDist();
     view.dist = view.distTarget;
   }
+}
+
+/* =====================================================================
+   달 위치 기준 간단 보기 — 남쪽 하늘 미니 그래픽 + 행성 위치 표
+   (Android 홈 위젯 「달 남중 그래픽」과 같은 계산·배치 규칙)
+   - 기본 시각: 오늘(한국 표준시 날짜)의 달 남중(달이 가장 높이 뜨는 시각)
+   - 가로: 동 90°(왼쪽) ~ 남 180°(가운데) ~ 서 270°(오른쪽), 세로: 지평선 0° ~ 천정 90°
+   ===================================================================== */
+var MV_PLANETS = ['mercury','venus','mars','jupiter','saturn','uranus','neptune'];
+var MV_SHORT_KO = {mercury:'수', venus:'금', mars:'화', jupiter:'목', saturn:'토', uranus:'천', neptune:'해'};
+var MV_SHORT_EN = {mercury:'Mer', venus:'Ven', mars:'Mar', jupiter:'Jup', saturn:'Sat', uranus:'Ura', neptune:'Nep'};
+var MV_FALLBACK_LAT = 37.5665, MV_FALLBACK_LON = 126.9780;   // 위치가 없을 때는 서울
+var mv = { open:false, anchor:'transit', offsetH:0, key:null, transit:null, lat:null, lon:null, dayStart:0, data:null };
+var lastMvT = 0;
+
+function mvShortName(b){ return state.lang === 'en' ? (MV_SHORT_EN[b.id] || b.en) : (MV_SHORT_KO[b.id] || b.ko); }
+function mvLocation(){
+  var o = state.obs || {};
+  var has = (typeof o.lat === 'number' && isFinite(o.lat) && typeof o.lon === 'number' && isFinite(o.lon));
+  var lat = has ? o.lat : MV_FALLBACK_LAT, lon = has ? o.lon : MV_FALLBACK_LON;
+  var label = has ? obsNameText(o) : T('서울', 'Seoul');
+  return {lat: lat, lon: lon, label: label};
+}
+/* 앱의 「내 하늘」 달 계산과 똑같은 경로( Meeus 저정밀 달 → 적경·적위 → LST → 고도·방위 ) */
+function moonAltAzAt(ms, lat, lon){
+  var jd = jdFromMs(ms), Tc = (jd - J2000)/36525;
+  var l = lunarState(Tc);
+  var epsDate = (23.4392911 - 0.0130042*Tc)*DEG;
+  var xm = Math.cos(l.latDate)*Math.cos(l.lonDate), ym = Math.cos(l.latDate)*Math.sin(l.lonDate), zm = Math.sin(l.latDate);
+  var em = eclToEq({x:xm, y:ym, z:zm}, epsDate);
+  var ra = mod360(Math.atan2(em.y, em.x)*RAD), dec = Math.asin(clamp(em.z, -1, 1))*RAD;
+  var lst = mod360(gmstDegFromJd(jd) + lon);
+  var aa = altAzFromEq(ra, dec, lst, lat);
+  return {alt: aa.alt, az: aa.az};
+}
+/* 오늘 00:00~23:59 를 10분 간격으로 훑어 달 고도가 가장 높은 시각을 찾고,
+   그 ±15분을 1분 간격으로 다시 훑어 달 남중 시각을 정한다.
+   남중이 날짜 경계를 비켜가는 날에도 그날 최고 고도 시각으로 안전하게 fallback. */
+function findMoonTransit(dayStart, lat, lon){
+  var STEP = 10*60*1000, MIN = 60*1000, SPAN = 24*3600*1000;
+  var dayLast = dayStart + SPAN - MIN;
+  var bestMs = dayStart, bestAlt = -1e9, i, t, aa;
+  for(i = 0; i < 144; i++){
+    t = dayStart + i*STEP;
+    aa = moonAltAzAt(t, lat, lon);
+    if(aa.alt > bestAlt){ bestAlt = aa.alt; bestMs = t; }
+  }
+  var lo = Math.max(dayStart, bestMs - 15*MIN), hi = Math.min(dayLast, bestMs + 15*MIN);
+  var rMs = bestMs, rAlt = -1e9, rAz = 0;
+  for(t = lo; t <= hi; t += MIN){
+    aa = moonAltAzAt(t, lat, lon);
+    if(aa.alt > rAlt){ rAlt = aa.alt; rMs = t; rAz = aa.az; }
+  }
+  var prevAlt = (rMs > dayStart) ? moonAltAzAt(rMs - MIN, lat, lon).alt : -1e9;
+  var nextAlt = (rMs < dayLast) ? moonAltAzAt(rMs + MIN, lat, lon).alt : -1e9;
+  var isTrue = rMs > dayStart && rMs < dayLast && prevAlt < rAlt && nextAlt < rAlt;
+  return {peakMs: rMs, peakAlt: rAlt, peakAz: rAz, isTrueTransit: isTrue, dayStart: dayStart, dayEnd: dayStart + SPAN};
+}
+function mvEnsureTransit(){
+  var p = kstParts(Date.now());
+  var dayStart = Date.UTC(p.y, p.m - 1, p.d) - KST;
+  var loc = mvLocation();
+  var key = p.y + '-' + p.m + '-' + p.d + '|' + loc.lat.toFixed(4) + '|' + loc.lon.toFixed(4);
+  if(mv.key !== key || !mv.transit){
+    mv.key = key; mv.dayStart = dayStart; mv.lat = loc.lat; mv.lon = loc.lon;
+    mv.transit = findMoonTransit(dayStart, loc.lat, loc.lon);
+  }
+  return mv.transit;
+}
+function mvSelectedMs(){
+  var base = (mv.anchor === 'now') ? Date.now() : mv.transit.peakMs;
+  return base + mv.offsetH*3600000;
+}
+function mvEastX(az){ return -wrapDeg180(az - 180); }   // 남쪽(180°) 기준 동쪽(+)·서쪽(−) 수평 각도
+function mvCompute(){
+  mvEnsureTransit();
+  var ms = mvSelectedMs();
+  var frame = computeFrame(ms);
+  var sky = frame.mySky;
+  var moon = sky.bodies.moon;
+  var planets = [];
+  for(var i = 0; i < MV_PLANETS.length; i++){
+    var b = sky.bodies[MV_PLANETS[i]]; if(!b) continue;
+    planets.push({id:b.id, ko:b.ko, en:b.en, color:b.color, alt:b.alt, az:b.az, azDir:compass8(b.az), above:b.alt > 0,
+      diff: wrapDeg180(mvEastX(b.az) - mvEastX(moon.az))});
+  }
+  var above = planets.filter(function(p){ return p.above; }).sort(function(a, b){ return b.alt - a.alt; });
+  return {ms: ms, sky: sky, moon: moon, sun: sky.bodies.sun, dayState: sky.dayState, planets: planets, above: above,
+    lat: mv.lat, lon: mv.lon, transit: mv.transit};
+}
+function mvFmtAlt(alt){ return (alt >= 0 ? '+' : '-') + Math.abs(alt).toFixed(1) + '°'; }
+function mvFmtTime(ms, withDate){
+  var p = kstParts(ms);
+  var hhmm = pad2(p.hh) + ':' + pad2(p.mi);
+  if(!withDate) return hhmm;
+  return p.m + '.' + p.d + ' (' + (state.lang === 'en' ? WD_EN[p.wd] : WD[p.wd]) + ') ' + hhmm;
+}
+function mvDayStateText(st){ return st === 'day' ? T('낮', 'Day') : (st === 'twilight' ? T('박명', 'Twilight') : T('밤', 'Night')); }
+function mvOffText(o){ return (o > 0 ? '+' : '') + o + 'h'; }
+function mvSelectedLabel(){
+  var base = mv.anchor === 'now' ? T('지금', 'Now') : T('달 남중', 'Moon transit');
+  return mv.offsetH === 0 ? base : base + ' ' + mvOffText(mv.offsetH);
+}
+function mvRelText(diff){
+  var r = Math.round(diff);
+  if(Math.abs(diff) < 0.5) return T('달과 같은 방위', 'Same azimuth');
+  if(r === 0) r = diff > 0 ? 1 : -1;
+  return diff > 0 ? T('동쪽 +' + r + '°', 'E +' + r + '°') : T('서쪽 ' + r + '°', 'W ' + r + '°');
+}
+function renderMoonView(){
+  if(!mv.open) return;
+  var d = mvCompute();
+  mv.data = d;
+  var en = state.lang === 'en';
+  var loc = mvLocation(), tr = d.transit, selMs = d.ms;
+  var sub = $('#mvSub');
+  if(sub){
+    var part;
+    if(mv.anchor === 'now') part = T('지금 ', 'Now ') + mvFmtTime(selMs, true) + (mv.offsetH ? ' (' + mvOffText(mv.offsetH) + ')' : '');
+    else part = T('달 남중 ', 'Moon transit ') + mvFmtTime(tr.peakMs, true) + (mv.offsetH ? ' (' + mvOffText(mv.offsetH) + ')' : '');
+    sub.textContent = loc.label + ' · ' + part;
+  }
+  var wEl = $('#mvWhen');
+  if(wEl) wEl.textContent = mvFmtTime(selMs, true) + ' · ' + mvSelectedLabel();
+  var mBtn = $('#mvMinus'), pBtn = $('#mvPlus'), tBtn = $('#mvTransit'), nBtn = $('#mvNow');
+  if(mBtn) mBtn.disabled = mv.offsetH <= -12;
+  if(pBtn) pBtn.disabled = mv.offsetH >= 12;
+  if(tBtn) tBtn.classList.toggle('primary', mv.anchor === 'transit' && mv.offsetH === 0);
+  if(nBtn) nBtn.classList.toggle('primary', mv.anchor === 'now' && mv.offsetH === 0);
+  var listEl = $('#mvList'), h = '';
+  for(var i = 0; i < d.above.length; i++){
+    var b = d.above[i];
+    var dc = 'mvrel ' + (b.diff > 0.5 ? 'east' : (b.diff < -0.5 ? 'west' : 'same'));
+    h += '<li data-id="' + b.id + '">' +
+      '<i class="mvdot" style="background:' + b.color + ';color:' + b.color + '"></i>' +
+      '<span class="mvname">' + (en ? b.en : b.ko) + '</span>' +
+      '<span class="mvalt">' + mvFmtAlt(b.alt) + '</span>' +
+      '<span class="mvaz">' + b.azDir + ' ' + Math.round(b.az) + '°</span>' +
+      '<span class="' + dc + '">' + mvRelText(b.diff) + '</span></li>';
+  }
+  if(!d.above.length) h = '<li class="mvempty">' + T('지금 지평선 위에 떠 있는 행성이 없어요', 'No planets above the horizon right now') + '</li>';
+  if(listEl) listEl.innerHTML = h;
+  var sumEl = $('#mvSummary');
+  if(sumEl){
+    var sum = mvDayStateText(d.dayState) + ' · ' + T('태양 ', 'Sun ') + mvFmtAlt(d.sun.alt) + ' · ' + T('달 ', 'Moon ') + mvFmtAlt(d.moon.alt);
+    if(!tr.isTrueTransit) sum += ' · ' + T('오늘 하루 중 달이 가장 높은 시각', 'highest Moon point today');
+    sumEl.textContent = sum;
+  }
+  drawMoonPlot(d);
+}
+function drawMoonPlot(d){
+  var cv = $('#mvCanvas'); if(!cv || !d) return;
+  var box = cv.getBoundingClientRect();
+  var w = Math.round(box.width), h = Math.round(box.height);
+  if(w < 40 || h < 40) return;
+  var dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  if(cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  var en = state.lang === 'en';
+  var x0 = 27, x1 = w - 13, ty = 17, hy = h - 23;
+  var midX = (x0 + x1)/2;
+  // 배경
+  var g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#030814'); g.addColorStop(0.6, '#071026'); g.addColorStop(1, '#0c1a36');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  var hg = ctx.createLinearGradient(0, hy - 40, 0, hy);
+  hg.addColorStop(0, 'rgba(120,160,255,0)'); hg.addColorStop(1, 'rgba(120,160,255,.14)');
+  ctx.fillStyle = hg; ctx.fillRect(0, hy - 40, w, 40);
+  // 별 점 (고정 시드)
+  var seed = 2463534;
+  function rnd(){ seed = (seed*1103515245 + 12345) & 0x7fffffff; return seed/0x7fffffff; }
+  for(var si = 0; si < 36; si++){
+    var sx = x0 + rnd()*(x1 - x0), sy = ty + rnd()*(hy - ty - 4), sr = 0.5 + rnd()*1.1;
+    ctx.globalAlpha = 0.16 + rnd()*0.5;
+    ctx.fillStyle = '#dbe6ff'; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // 고도 보조선 30° · 60°
+  ctx.font = '10px ' + FONT_MONO; ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+  for(var gi = 0; gi < 2; gi++){
+    var deg = gi === 0 ? 30 : 60;
+    var gy = hy - deg/90*(hy - ty);
+    ctx.save(); ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(158,184,255,.22)';
+    ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x1, gy); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = 'rgba(179,192,221,.75)'; ctx.fillText(deg + '°', x0 - 4, gy);
+  }
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(179,192,221,.72)';
+  ctx.fillText(en ? '90° zenith' : '90° 천정', x0, 2);
+  // 중앙 S(180°) 수직 점선
+  ctx.save(); ctx.setLineDash([2, 4]); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,198,92,.42)';
+  ctx.beginPath(); ctx.moveTo(midX, ty); ctx.lineTo(midX, hy); ctx.stroke(); ctx.restore();
+  // 지평선
+  var hgr = ctx.createLinearGradient(x0, 0, x1, 0);
+  hgr.addColorStop(0, 'rgba(143,211,255,.3)'); hgr.addColorStop(0.5, 'rgba(255,214,140,.95)'); hgr.addColorStop(1, 'rgba(143,211,255,.3)');
+  ctx.strokeStyle = hgr; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0, hy); ctx.lineTo(x1, hy); ctx.stroke();
+  // 방위 라벨
+  ctx.font = '10.5px ' + FONT_READ; ctx.fillStyle = 'rgba(205,218,242,.9)'; ctx.textBaseline = 'top';
+  ctx.textAlign = 'left'; ctx.fillText(en ? 'E 90°' : '동 90°', x0, hy + 5);
+  ctx.textAlign = 'center'; ctx.fillText(en ? 'S 180°' : '남 180°', midX, hy + 5);
+  ctx.textAlign = 'right'; ctx.fillText(en ? 'W 270°' : '서 270°', x1, hy + 5);
+  // 좌표 변환
+  function azX(az){ return x0 + clamp((az - 90)/180, 0, 1)*(x1 - x0); }
+  function altY(alt){ return hy - clamp(alt, 0, 90)/90*(hy - ty); }
+  // 라벨 겹침 방지
+  var placed = [];
+  function hit(r){ for(var i = 0; i < placed.length; i++){ var p = placed[i]; if(r.x0 < p.x1 + 2 && r.x1 > p.x0 - 2 && r.y0 < p.y1 + 1 && r.y1 > p.y0 - 1) return true; } return false; }
+  function push(r){ placed.push(r); }
+  function rrPath(x, y, rw, rh, r){
+    ctx.beginPath();
+    if(ctx.roundRect){ ctx.roundRect(x, y, rw, rh, r); return; }
+    ctx.moveTo(x + r, y); ctx.arcTo(x + rw, y, x + rw, y + rh, r); ctx.arcTo(x + rw, y + rh, x, y + rh, r);
+    ctx.arcTo(x, y + rh, x, y, r); ctx.arcTo(x, y, x + rw, y, r); ctx.closePath();
+  }
+  // ---- 달 ----
+  var moon = d.moon;
+  var mAz = mod360(moon.az);
+  var mEdge = mAz < 90 ? -1 : (mAz > 270 ? 1 : 0);
+  var mx = mEdge < 0 ? x0 + 2 : (mEdge > 0 ? x1 - 2 : azX(mAz));
+  var mBelow = moon.alt < 0;
+  var cy = clamp(mBelow ? hy - 1 : altY(moon.alt), ty + 13, hy - 13);
+  ctx.save(); ctx.globalAlpha = mBelow ? 0.5 : 1;
+  var glow = ctx.createRadialGradient(mx, cy, 2, mx, cy, 30);
+  glow.addColorStop(0, 'rgba(235,240,255,.55)'); glow.addColorStop(0.42, 'rgba(190,205,255,.22)'); glow.addColorStop(1, 'rgba(160,180,255,0)');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(mx, cy, 30, 0, TAU); ctx.fill();
+  var disc = ctx.createRadialGradient(mx - 4, cy - 4, 1, mx, cy, 12);
+  disc.addColorStop(0, '#ffffff'); disc.addColorStop(0.55, '#e9edf6'); disc.addColorStop(1, '#aab3c7');
+  ctx.fillStyle = disc; ctx.beginPath(); ctx.arc(mx, cy, 11, 0, TAU); ctx.fill();
+  ctx.restore();
+  push({x0: mx - 12, y0: cy - 12, x1: mx + 12, y1: cy + 12});
+  var mText = T('달', 'Moon') + ' ' + mvFmtAlt(moon.alt);
+  ctx.font = '700 11.5px ' + FONT_READ;
+  var mw = ctx.measureText(mText).width + 10, mh = 16;
+  var mCand = [
+    {x: mx - mw/2, y: cy + 15},
+    {x: mx - mw/2, y: cy - 15 - mh},
+    {x: mx + 15, y: cy - mh/2},
+    {x: mx - 15 - mw, y: cy - mh/2}
+  ];
+  var mPos = null;
+  for(var mc = 0; mc < mCand.length; mc++){
+    var mrr = {x0: mCand[mc].x, y0: mCand[mc].y, x1: mCand[mc].x + mw, y1: mCand[mc].y + mh};
+    if(mrr.x0 < 2 || mrr.x1 > w - 2 || mrr.y0 < ty - 2 || mrr.y1 > hy - 1) continue;
+    if(!hit(mrr)){ mPos = mrr; break; }
+  }
+  if(!mPos){ mPos = {x0: clamp(mCand[0].x, 2, Math.max(2, w - 2 - mw)), y0: clamp(mCand[0].y, ty, hy - 2 - mh), x1: 0, y1: 0}; mPos.x1 = mPos.x0 + mw; mPos.y1 = mPos.y0 + mh; }
+  push(mPos);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,8,18,.85)'; ctx.strokeText(mText, mPos.x0 + 5, mPos.y0 + 2);
+  ctx.fillStyle = '#eef3ff'; ctx.fillText(mText, mPos.x0 + 5, mPos.y0 + 2);
+  if(mEdge){
+    ctx.font = '700 12px ' + FONT_MONO; ctx.fillStyle = '#ffd27e'; ctx.textBaseline = 'middle';
+    ctx.textAlign = mEdge < 0 ? 'left' : 'right';
+    ctx.fillText(mEdge < 0 ? '←' : '→', mEdge < 0 ? x0 : x1, Math.max(ty + 6, cy - 20));
+  }
+  // ---- 지평선 위 행성 ----
+  var inRange = [], outLeft = [], outRight = [];
+  for(var pi = 0; pi < d.above.length; pi++){
+    var pb = d.above[pi];
+    var baz = mod360(pb.az);
+    if(baz < 90) outLeft.push(pb);
+    else if(baz > 270) outRight.push(pb);
+    else inRange.push(pb);
+  }
+  var pts = [];
+  for(var ii = 0; ii < inRange.length; ii++){
+    var b1 = inRange[ii];
+    var px = azX(b1.az), py = clamp(altY(b1.alt), ty + 8, hy - 9);
+    pts.push({b: b1, x: px, y: py});
+    ctx.save();
+    ctx.shadowColor = b1.color; ctx.shadowBlur = 9; ctx.fillStyle = b1.color;
+    ctx.beginPath(); ctx.arc(px, py, 4.6, 0, TAU); ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(px, py, 4.6, 0, TAU); ctx.stroke();
+    push({x0: px - 6, y0: py - 6, x1: px + 6, y1: py + 6});
+  }
+  for(var li = 0; li < pts.length; li++){
+    var pt = pts[li], lb = pt.b;
+    var txt = mvShortName(lb);
+    ctx.font = '700 11px ' + FONT_READ;
+    var tw = ctx.measureText(txt).width + 6, th = 14;
+    var cands = [];
+    for(var ring = 0; ring < 4; ring++){
+      var d0 = 8 + ring*15;
+      cands.push({x: pt.x - tw/2, y: pt.y - d0 - th});
+      cands.push({x: pt.x - tw/2, y: pt.y + d0});
+      cands.push({x: pt.x + d0, y: pt.y - th/2 - ring*7});
+      cands.push({x: pt.x - d0 - tw, y: pt.y - th/2 + ring*7});
+    }
+    var lpos = null;
+    for(var ci = 0; ci < cands.length; ci++){
+      var cr = {x0: cands[ci].x, y0: cands[ci].y, x1: cands[ci].x + tw, y1: cands[ci].y + th};
+      if(cr.x0 < 2 || cr.x1 > w - 2 || cr.y0 < ty - 2 || cr.y1 > hy - 1) continue;
+      if(!hit(cr)){ lpos = cr; break; }
+    }
+    if(!lpos){ var c0 = cands[0]; lpos = {x0: clamp(c0.x, 2, Math.max(2, w - 2 - tw)), y0: clamp(c0.y, ty, Math.max(ty, hy - 2 - th)), x1: 0, y1: 0}; lpos.x1 = lpos.x0 + tw; lpos.y1 = lpos.y0 + th; }
+    push(lpos);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,8,18,.85)'; ctx.strokeText(txt, lpos.x0 + 3, lpos.y0 + 1);
+    ctx.fillStyle = lb.color; ctx.fillText(txt, lpos.x0 + 3, lpos.y0 + 1);
+  }
+  // 동/서 범위 밖(az < 90 또는 az > 270)이지만 지평선 위 — 가장자리 화살표 배지
+  function edgeBadges(arr, side){
+    for(var i = 0; i < arr.length; i++){
+      var b = arr[i];
+      var txt = (side < 0 ? '←' : '') + mvShortName(b) + (side > 0 ? '→' : '');
+      ctx.font = '700 10.5px ' + FONT_READ;
+      var bw = ctx.measureText(txt).width + 12, bh = 18;
+      var by = clamp(altY(b.alt) - bh/2, ty + 2, hy - bh - 2);
+      var bx = side < 0 ? x0 : x1 - bw;
+      var guard = 0;
+      while(guard++ < 6 && hit({x0: bx, y0: by, x1: bx + bw, y1: by + bh}) && by + bh + 2 <= hy - 2) by += bh + 2;
+      var br = {x0: bx, y0: by, x1: bx + bw, y1: by + bh};
+      push(br);
+      rrPath(bx, by, bw, bh, 7);
+      ctx.fillStyle = 'rgba(8,14,28,.9)'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = b.color; ctx.stroke();
+      ctx.fillStyle = b.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, bx + bw/2, by + bh/2 + 0.5);
+    }
+  }
+  edgeBadges(outLeft, -1);
+  edgeBadges(outRight, 1);
+}
+function openMoonView(){
+  mv.offsetH = 0; mv.anchor = 'transit'; mv.open = true;
+  var ov = $('#moonView'); if(!ov) return;
+  ov.hidden = false;
+  renderMoonView();
+  if(window.requestAnimationFrame) requestAnimationFrame(function(){ if(mv.open) drawMoonPlot(mv.data); }); else drawMoonPlot(mv.data);
+  var c = $('#mvClose'); if(c && c.focus){ try{ c.focus({preventScroll:true}); }catch(e){ try{ c.focus(); }catch(e2){} } }
+  hideHint();
+}
+function closeMoonView(){
+  if(!mv.open) return;
+  mv.open = false;
+  var ov = $('#moonView'); if(ov) ov.hidden = true;
+}
+function mvShift(dh){
+  if(!mv.open) return;
+  mv.offsetH = clamp(mv.offsetH + dh, -12, 12);
+  renderMoonView();
+}
+function mvResetTransit(){ if(!mv.open) return; mv.anchor = 'transit'; mv.offsetH = 0; renderMoonView(); }
+function mvSetNow(){ if(!mv.open) return; mv.anchor = 'now'; mv.offsetH = 0; renderMoonView(); }
+function getMoonViewState(){
+  var d = mv.data || mvCompute();
+  return {
+    open: mv.open, anchor: mv.anchor, offsetH: mv.offsetH, selectedMs: d.ms, lat: d.lat, lon: d.lon,
+    transit: {peakMs: d.transit.peakMs, peakAlt: d.transit.peakAlt, peakAz: d.transit.peakAz, isTrueTransit: d.transit.isTrueTransit},
+    dayState: d.dayState, sunAlt: d.sun.alt, sunAz: d.sun.az,
+    moon: {alt: d.moon.alt, az: d.moon.az, azDir: d.moon.azDir},
+    planets: d.planets.map(function(p){ return {id:p.id, alt:p.alt, az:p.az, above:p.above, diff:p.diff}; }),
+    above: d.above.map(function(p){ return p.id; })
+  };
 }
 
 /* =====================================================================
@@ -3412,7 +3853,7 @@ function getState(){
 window.__solar = { get ready(){ return ready; }, getState: getState, sightAt: function(ms, anchorId){
   var fr = computeFrame(ms);
   return computeSight(fr, anchorId || 'earth');
-} };
+}, moonView: getMoonViewState, findMoonTransit: findMoonTransit, moonAltAzAt: moonAltAzAt };
 
 /* =====================================================================
    메인 루프
@@ -3454,6 +3895,7 @@ function loop(now){
   if(now - lastFadeT > 300){ lastFadeT = now; for(var fi = 0; fi < fadeUpdaters.length; fi++) fadeUpdaters[fi](); }
   if(now - lastSkyT > 500){ lastSkyT = now; updateSkyPanels(frame); if(view.mode === 'sight') updateSightPanel(frame); }
   if(now - lastSrT > 1000){ lastSrT = now; updateSrInfo(frame); }
+  if(now - lastMvT > 1000){ lastMvT = now; if(mv.open && mv.anchor === 'now') renderMoonView(); }
   frameCount++;
   requestAnimationFrame(loop);
 }
@@ -3510,6 +3952,7 @@ function applyLang(){
   setSightCollapsed($('#sightPanel').classList.contains('collapsed'));
   uiCache.mode = ''; uiCache.clock = '';
   syncTimeUI();
+  if(mv.open) renderMoonView();
   if(lastFrame) updateSrInfo(lastFrame);
 }
 
