@@ -79,12 +79,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:var(--bg)}
 
 /* ---------- header ---------- */
-header.top{display:flex;align-items:center;justify-content:space-between;gap:8px;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;background:linear-gradient(180deg,#070d1c,#050a15);border-bottom:1px solid var(--line);z-index:40}
-.brand{display:flex;align-items:center;gap:9px;min-width:0}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:calc(48px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 2px;background:linear-gradient(180deg,#070d1c,#050a15);border-bottom:1px solid var(--line);z-index:40}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.brandtitle{min-width:0}
 .brandmark{position:relative;width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c9,#ffc65c 45%,#e7811d 100%);box-shadow:0 0 14px rgba(255,190,80,.55)}
 .brandmark::after{content:"";position:absolute;left:-7px;top:10px;width:42px;height:14px;border:1.6px solid rgba(143,211,255,.8);border-radius:50%;transform:rotate(-18deg)}
-.brand h1{margin:0;font-family:var(--disp);font-weight:400;font-size:19px;line-height:1.1;letter-spacing:.01em;white-space:nowrap}
-.brand .sub{margin:2px 0 0;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.brand h1{margin:0;font-family:var(--disp);font-weight:400;font-size:19px;line-height:1.1;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .sub{margin:2px 0 0;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .langseg{flex:0 0 auto;margin-left:2px}
 .clockbox{text-align:right;flex:0 0 auto;min-width:0}
 #clock{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:-.03em;white-space:nowrap;color:var(--ink)}
 .clockmeta{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:1px}
@@ -94,8 +96,16 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .badge.playing{background:rgba(143,211,255,.16);color:#b5e2ff}
 .badge.paused{background:rgba(255,198,92,.16);color:#ffd27e}
 @media (max-width:420px){
-  .brand h1{font-size:17px}
-  #clock{font-size:11.5px}
+  header.top{gap:5px;padding:env(safe-area-inset-top) 8px 2px}
+  .brand{gap:6px}
+  .brandmark{width:22px;height:22px;flex:0 0 22px}
+  .brandmark::after{left:-5px;top:7px;width:32px;height:11px;border-width:1.4px}
+  .brand h1{font-size:15px}
+  html[lang="en"] .brand{gap:8px}
+  html[lang="en"] .brand h1{font-size:14px}
+  .brand .langseg{margin-left:0}
+  .brand .langseg button{min-width:28px;padding:0 5px;font-size:10.5px}
+  #clock{font-size:10px}
   .brand .sub{display:none}
 }
 
@@ -104,7 +114,7 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 #sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #sky.dragging{cursor:grabbing}
 /* 상단 HUD: 한 줄 슬림 레일(가로 스와이프) — 세로 공간을 차지하지 않게 */
-.hud{position:absolute;top:6px;left:6px;z-index:8;display:flex;flex-wrap:nowrap;gap:4px;max-width:calc(100% - 84px);overflow-x:auto;scrollbar-width:none;pointer-events:auto;-webkit-overflow-scrolling:touch}
+.hud{position:absolute;top:6px;left:6px;z-index:8;display:flex;flex-wrap:nowrap;gap:4px;max-width:calc(100% - 102px);overflow-x:auto;scrollbar-width:none;pointer-events:auto;-webkit-overflow-scrolling:touch}
 .hud::-webkit-scrollbar{display:none}
 .dock-rail::-webkit-scrollbar{display:none}
 .hud > *{pointer-events:auto;flex:0 0 auto}
@@ -129,8 +139,8 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:8px
 .langseg button.on{background:linear-gradient(180deg,#ffe09c,#f2ae45);color:var(--gold-ink);font-weight:800}
 .langseg button:active{transform:scale(.96)}
 .zoomctl{position:absolute;right:8px;top:54px;z-index:8;display:flex;flex-direction:column;gap:5px}
-/* 상단 오른쪽 「간단 보기 (달 기준)」 — 남쪽 하늘 미니 그래픽 + 행성 위치 표 모달 */
-.mvopen{position:absolute;right:8px;top:6px;z-index:9;height:44px;padding:0 9px;border-radius:13px;background:rgba(40,28,10,.78);border:1px solid rgba(255,198,92,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--gold);font-size:11px;font-weight:800;letter-spacing:-.03em;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-shadow:0 4px 14px -6px rgba(0,0,0,.85)}
+/* 상단 오른쪽 「달 기준 행성」 — 남쪽 하늘 미니 그래픽 + 행성 위치 표 모달 */
+.mvopen{position:absolute;right:8px;top:6px;z-index:9;height:44px;padding:0 8px;border-radius:13px;background:rgba(40,28,10,.78);border:1px solid rgba(255,198,92,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--gold);font-size:11px;font-weight:800;letter-spacing:-.03em;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-shadow:0 4px 14px -6px rgba(0,0,0,.85)}
 .mvopen:active{transform:scale(.97);background:rgba(64,44,14,.9)}
 .mvoverlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));background:rgba(2,5,12,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .mvoverlay[hidden]{display:none}
@@ -290,7 +300,7 @@ body.sky-mode .sky-quick{display:flex}
 .mysky.sheet,.sight.sheet{max-height:min(27dvh,236px)}
 /* 모바일: 접힌 내 하늘·시선 패널은 상단 HUD 옆의 컴팩트 칩으로 — 하늘을 가리지 않게(탭하면 시트로 펼침) */
 @media (max-width:899px){
-  .mysky.sheet.collapsed,.sight.sheet.collapsed{position:fixed;top:calc(46px + env(safe-area-inset-top));left:84px;right:84px;bottom:auto;max-height:none;background:rgba(8,14,28,.82);border-radius:14px;box-shadow:0 8px 22px -12px rgba(0,0,0,.8)}
+  .mysky.sheet.collapsed,.sight.sheet.collapsed{position:fixed;top:calc(56px + env(safe-area-inset-top));left:84px;right:102px;bottom:auto;max-height:none;background:rgba(8,14,28,.82);border-radius:14px;box-shadow:0 8px 22px -12px rgba(0,0,0,.8)}
   .mysky.sheet.collapsed .sheet-head,.sight.sheet.collapsed .sheet-head{min-height:44px;padding:0 2px 0 10px}
   .mysky.sheet.collapsed .pnames b,.sight.sheet.collapsed .pnames b{font-size:14px}
   .mysky.sheet.collapsed .pnames small,.sight.sheet.collapsed .pnames small{font-size:9.5px;margin-top:0}
@@ -333,7 +343,7 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
   .lg-cap{display:inline}
   .legend{flex-wrap:wrap;overflow:visible;height:auto;min-height:44px;padding:0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent}
   .lg-item{height:40px;font-size:11.5px;padding:0 6px}
-  .hud{top:12px;left:12px;max-width:calc(100% - 96px);flex-wrap:wrap;overflow:visible;gap:5px;pointer-events:none;mask-image:none;-webkit-mask-image:none}
+  .hud{top:12px;left:12px;max-width:calc(100% - 128px);flex-wrap:wrap;overflow:visible;gap:5px;pointer-events:none;mask-image:none;-webkit-mask-image:none}
   .hud.fade-l,.hud.fade-r{-webkit-mask-image:none;mask-image:none}
   .zoomctl{top:64px;right:12px;gap:6px}
   .mvopen{top:12px;right:12px;height:44px;font-size:12px;padding:0 12px}
@@ -352,9 +362,13 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
   <header class="top">
     <div class="brand">
       <span class="brandmark" aria-hidden="true"></span>
-      <div>
+      <div class="brandtitle">
         <h1 data-ko="태양계 실시간 지도" data-en="Solar System Live Map">태양계 실시간 지도</h1>
         <p class="sub" data-ko="3D 천체 지도 · NASA JPL 케플러 궤도계산" data-en="3D sky map · NASA JPL Kepler orbits">3D 천체 지도 · NASA JPL 케플러 궤도계산</p>
+      </div>
+      <div class="langseg" id="langSeg" role="group" aria-label="Language">
+        <button type="button" data-lang="ko" class="on" aria-pressed="true">한글</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
     <div class="clockbox">
@@ -365,23 +379,19 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
 
   <main id="stage" aria-label="3D 태양계 지도">
     <canvas id="sky"></canvas>
-    <button type="button" id="moonViewBtn" class="mvopen" aria-haspopup="dialog" aria-controls="moonView" data-ko="간단 보기" data-en="Simple" data-aria-ko="달 위치 기준 간단 보기" data-aria-en="Simple view · Moon reference" data-title-ko="달 위치 기준 간단 보기 (남쪽 하늘)" data-title-en="Simple view · Moon reference (southern sky)" title="달 위치 기준 간단 보기 (남쪽 하늘)">간단 보기</button>
+    <button type="button" id="moonViewBtn" class="mvopen" aria-haspopup="dialog" aria-controls="moonView" data-ko="달 기준 행성" data-en="Moon Planets" data-aria-ko="달 기준 행성 보기" data-aria-en="Planets by Moon reference" data-title-ko="달 기준 행성 (남쪽 하늘)" data-title-en="Planets by Moon reference (southern sky)" title="달 기준 행성 (남쪽 하늘)">달 기준 행성</button>
     <div class="hud">
       <div class="seg" id="refSeg" role="group" aria-label="기준" data-aria-ko="기준" data-aria-en="Reference">
         <button type="button" data-ref="sun" class="on" aria-pressed="true" data-ko="태양 기준" data-en="Sun ref.">태양 기준</button>
         <button type="button" data-ref="earth" aria-pressed="false" data-ko="지구 기준" data-en="Earth ref.">지구 기준</button>
       </div>
+      <button type="button" id="panModeBtn" class="pill panbtn" aria-pressed="false" data-ko="이동 모드" data-en="Pan mode">이동 모드</button>
       <div class="seg" id="scaleSeg" role="group" aria-label="궤도 간격" data-aria-ko="궤도 간격" data-aria-en="Orbit spacing">
         <button type="button" data-scale="compact" class="on" aria-pressed="true" data-ko="보기 편한 간격" data-en="Compact">보기 편한 간격</button>
         <button type="button" data-scale="real" aria-pressed="false" data-ko="실제 거리 비율" data-en="Real scale">실제 거리 비율</button>
       </div>
-      <button type="button" id="plutoToggle" class="pill on" aria-pressed="true" data-ko="명왕성 표시" data-en="Show Pluto">명왕성 표시</button>
       <button type="button" id="innerBtn" class="pill innerbtn" hidden data-ko="내행성 확대" data-en="Zoom inner planets">내행성 확대</button>
-      <button type="button" id="panModeBtn" class="pill panbtn" aria-pressed="false" data-ko="이동 모드" data-en="Pan mode">이동 모드</button>
-      <div class="langseg" id="langSeg" role="group" aria-label="Language">
-        <button type="button" data-lang="ko" class="on" aria-pressed="true">한글</button>
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
-      </div>
+      <button type="button" id="plutoToggle" class="pill on" aria-pressed="true" data-ko="명왕성 표시" data-en="Show Pluto">명왕성 표시</button>
     </div>
     <div class="zoomctl">
       <button type="button" id="zoomIn" aria-label="확대" data-aria-ko="확대" data-aria-en="Zoom in">＋</button>
@@ -484,12 +494,12 @@ body.sight-mode #refSeg,body.sight-mode #scaleSeg,body.sight-mode #plutoToggle,b
   <p id="srInfo" class="sr-only" aria-live="off"></p>
 </div>
 
-<!-- 달 위치 기준 간단 보기 — 위젯과 같은 모양의 남쪽 하늘 미니 그래픽 + 행성 위치 표 -->
+<!-- 달 기준 행성 — 위젯과 같은 모양의 남쪽 하늘 미니 그래픽 + 행성 위치 표 -->
 <div id="moonView" class="mvoverlay" hidden role="dialog" aria-modal="true" aria-labelledby="mvTitle">
   <div class="mvcard">
     <div class="mvhead">
       <div class="mvtitles">
-        <b id="mvTitle" data-ko="달 위치 기준 간단 보기" data-en="Simple View · Moon Reference">달 위치 기준 간단 보기</b>
+        <b id="mvTitle" data-ko="달 기준 행성" data-en="Planets by Moon">달 기준 행성</b>
         <small id="mvSub">–</small>
       </div>
       <button type="button" id="mvClose" class="mvclose" data-aria-ko="닫기" data-aria-en="Close" aria-label="닫기">✕</button>
@@ -3216,7 +3226,7 @@ function initUI(){
     toast(T('언어: 한국어', 'Language: English'));
   });
 
-  // 달 위치 기준 간단 보기 (상단 오른쪽 「간단 보기」)
+  // 달 기준 행성 (상단 오른쪽 「달 기준 행성」)
   var mvOpenBtn = $('#moonViewBtn'); if(mvOpenBtn) mvOpenBtn.addEventListener('click', function(){ openMoonView(); });
   var mvCloseBtn = $('#mvClose'); if(mvCloseBtn) mvCloseBtn.addEventListener('click', closeMoonView);
   var mvOv = $('#moonView'); if(mvOv) mvOv.addEventListener('click', function(e){ if(e.target === mvOv) closeMoonView(); });
@@ -3432,7 +3442,7 @@ function onResize(){
 }
 
 /* =====================================================================
-   달 위치 기준 간단 보기 — 남쪽 하늘 미니 그래픽 + 행성 위치 표
+   달 기준 행성 — 남쪽 하늘 미니 그래픽 + 행성 위치 표
    (Android 홈 위젯 「달 남중 그래픽」과 같은 계산·배치 규칙)
    - 기본 시각: 오늘(한국 표준시 날짜)의 달 남중(달이 가장 높이 뜨는 시각)
    - 가로: 동 90°(왼쪽) ~ 남 180°(가운데) ~ 서 270°(오른쪽), 세로: 지평선 0° ~ 천정 90°
